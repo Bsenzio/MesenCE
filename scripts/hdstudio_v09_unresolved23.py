@@ -23,6 +23,7 @@ def main():
     ap.add_argument("--matrix", default=r"D:\MesenHighWork\validation-v08\master-matrix-v08.json")
     ap.add_argument("--batch", default=r"D:\MesenHighWork\validation-v09\library-static-v09b\archaeology-batch.json")
     ap.add_argument("--replacement", default=r"D:\MesenHighWork\validation-v09\unresolved23\replacement-results.json")
+    ap.add_argument("--extra-replacement", default="", help="additional result JSON (list) to merge by SHA-256")
     ap.add_argument("--out", default=r"D:\MesenHighWork\validation-v09\unresolved23")
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
@@ -31,6 +32,14 @@ def main():
     rows_by_sha = {(r.get("sha256") or "").lower(): r for r in batch.get("rows", [])}
     repl = load(args.replacement, []) or []
     repl_by_sha = {(r.get("sha256") or "").lower(): r for r in repl}
+    if args.extra_replacement:
+        extra = load(args.extra_replacement, []) or []
+        for row in extra:
+            sha = (row.get("sha256") or "").lower()
+            if sha and str(row.get("status", "")).startswith("verified"):
+                repl_by_sha[sha] = row
+            elif sha and sha not in repl_by_sha:
+                repl_by_sha[sha] = row
     unresolved = [r for r in matrix if not str(r.get("terminalStatus", "")).startswith("Verified")]
     result = {
         "generatedAtUtc": __import__("time").strftime("%Y-%m-%dT%H:%M:%SZ", __import__("time").gmtime()),
@@ -52,7 +61,7 @@ def main():
         observed = int(summary.get("observedChrRomPatterns", 0)) + int(summary.get("observedChrRamPatterns", 0))
         replacement = repl_by_sha.get(sha, {})
         replacement_status = replacement.get("status", "")
-        if row.get("captureStatus") == "failed" and row.get("mapper") in (576, 396, 547):
+        if row.get("captureStatus") == "failed" and row.get("mapper") in (576, 396, 547, 242):
             classification = "emulator-mapper-limitation"
             reason = "Mesen rejects or cannot expose the mapper/board; no legal ROM patch is applied"
         elif row.get("captureStatus") == "failed":

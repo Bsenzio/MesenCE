@@ -73,6 +73,7 @@ def main():
     }
     by_mapper = {}
     by_chr = {}
+    gap_outcomes = {}
     seen = set()
     for row in rows:
         if row.get("status") == "unsupported":
@@ -117,6 +118,9 @@ def main():
             totals[key] += int(s.get(source, 0) or 0)
         gap = load(os.path.join(folder, "HdStudio", "archaeology", "gap-resolutions.json"), {}) or {}
         gs = gap.get("summary", {})
+        for outcome in gap.get("outcomes", []) or []:
+            key = str(outcome.get("kind", "")) + "|" + str(outcome.get("outcome", ""))
+            gap_outcomes[key] = gap_outcomes.get(key, 0) + 1
         if gs:
             totals["gapReports"] += 1
             totals["gapsResolved"] += int(gs.get("resolved", 0))
@@ -162,6 +166,7 @@ def main():
         "totals": totals,
         "byMapper": dict(sorted(by_mapper.items(), key=lambda kv: int(kv[0]) if kv[0].isdigit() else 9999)),
         "byChr": by_chr,
+        "gapOutcomes": dict(sorted(gap_outcomes.items())),
         "evidence": {
             "files": evidence_files,
             "bytes": evidence_bytes,

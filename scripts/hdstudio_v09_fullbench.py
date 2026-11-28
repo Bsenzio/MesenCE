@@ -298,6 +298,13 @@ class BenchConfig:
 
 def process_rom(rom, cfg, engine_fingerprint):
     stem = v71.safe_name(os.path.splitext(rom["name"])[0])
+    #Windows strips trailing spaces/dots from directory names. A few ROM names
+    #contain them; use a sanitized capture alias so the pack path is addressable.
+    pack_stem = os.path.splitext(rom["name"])[0].strip().rstrip(".")
+    if not pack_stem:
+        pack_stem = "rom"
+    capture_rom = dict(rom)
+    capture_rom["name"] = pack_stem + ".nes"
     work_name = rom["sha256"][:12] if cfg.short_work else rom["sha256"][:12] + "_" + stem
     work = os.path.join(cfg.out_root, work_name)
     os.makedirs(work, exist_ok=True)
@@ -347,7 +354,7 @@ def process_rom(rom, cfg, engine_fingerprint):
             base_home=cfg.base_home, mesen=cfg.mesen, profile=profile_name,
             input_script=input_script, target_mode="auto",
         )
-        capture = v08.capture_adaptive(rom, args, {"binary": cfg.mesen, "home": cfg.base_home},
+        capture = v08.capture_adaptive(capture_rom, args, {"binary": cfg.mesen, "home": cfg.base_home},
                                        profile_root, profile_name, input_script)
         chosen = capture.get("chosen")
         if chosen:
@@ -381,8 +388,8 @@ def process_rom(rom, cfg, engine_fingerprint):
     #script. The verifier's own original-resolution pass is the no-art baseline;
     #it is the same emulation state, so no second empty-pack run is needed.
     bench_home = os.path.join(attempt_root, "benchmark-home")
-    bench_pack = os.path.join(bench_home, "HdPacks", os.path.splitext(rom["name"])[0])
-    v71.prepare_home(cfg.base_home, bench_home, os.path.splitext(rom["name"])[0])
+    bench_pack = os.path.join(bench_home, "HdPacks", pack_stem)
+    v71.prepare_home(cfg.base_home, bench_home, pack_stem)
     author_pack(bench_pack, rom["path"], assets, cfg.scale)
     engine_bench = {"binary": cfg.mesen, "home": bench_home}
     frames = [pause_frame]
@@ -437,8 +444,8 @@ def process_rom(rom, cfg, engine_fingerprint):
         isolated = []
         for index, asset in enumerate(assets[:cfg.isolated_per_rom]):
             iso_home = os.path.join(attempt_root, "isolated-home-%d" % index)
-            iso_pack = os.path.join(iso_home, "HdPacks", os.path.splitext(rom["name"])[0])
-            v71.prepare_home(cfg.base_home, iso_home, os.path.splitext(rom["name"])[0])
+            iso_pack = os.path.join(iso_home, "HdPacks", pack_stem)
+            v71.prepare_home(cfg.base_home, iso_home, pack_stem)
             author_pack(iso_pack, rom["path"], [asset], cfg.scale)
             iso_verify = v08.run_verify({"binary": cfg.mesen, "home": iso_home}, rom, iso_pack,
                                         argparse.Namespace(scale=cfg.scale), frames,
@@ -481,6 +488,7 @@ def main():
     ap.add_argument("--verify-scenes", type=int, default=1)
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--short-work", action="store_true")
+    ap.add_argument("--merge-existing", default="", help="merge this result JSON into the new summary by SHA-256")
     args = ap.parse_args()
     os.makedirs(args.out_root, exist_ok=True)
     inv = v71.load_json(args.inventory, {}) or {}
@@ -514,7 +522,13 @@ def main():
     print(json.dumps({"roms": len(unique), "workers": cfg.workers, "assets": cfg.assets,
                       "budgets": budgets, "profiles": [p[0] for p in profiles],
                       "engineFingerprint": engine_fingerprint}), flush=True)
-    results = []
+    existing = []
+    if args.merge_existing:
+        loaded = v71.load_json(args.merge_existing, [])
+        if isinstance(loaded, list):
+            existing = loaded
+    results = list(existing)
+    by_sha = {(r.get("sha256") or "").lower(): r for r in results}
     lock = __import__("threading").Lock()
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, cfg.workers)) as pool:
         futures = {pool.submit(process_rom, rom, cfg, engine_fingerprint): rom for rom in unique}
@@ -526,7 +540,15 @@ def main():
                 result = {"rom": rom["name"], "sha256": rom["sha256"], "status": "failed-exception",
                           "failure": str(exc)}
             with lock:
-                results.append(result)
+                sha = (result.get("sha256") or "").lower()
+                if sha and sha in by_sha:
+                    for index, old in enumerate(results):
+                        if (old.get("sha256") or "").lower() == sha:
+                            results[index] = result
+                            break
+                else:
+                    results.append(result)
+                by_sha[sha] = result
                 #Atomic, resumable master file after every completed ROM.
                 tmp = os.path.join(args.out_root, "fullbench-results.json.tmp")
                 v71.atomic_json(tmp, results)

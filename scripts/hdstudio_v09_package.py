@@ -42,11 +42,18 @@ def main():
         copy_tree(args.template, args.out)
     else:
         os.makedirs(args.out, exist_ok=True)
-    #Overwrite the executable/dependency files with the actual final build.
-    for name in os.listdir(args.bin):
-        src = os.path.join(args.bin, name)
-        if os.path.isfile(src):
-            shutil.copy2(src, os.path.join(args.out, name))
+    #Overwrite the executable/dependency files that the template actually ships.
+    #Copying every build artifact (PDB/XML/obj) bloats the portable package.
+    if os.path.isdir(args.template):
+        for name in os.listdir(args.out):
+            src = os.path.join(args.bin, name)
+            if os.path.isfile(src) and os.path.isfile(os.path.join(args.out, name)):
+                shutil.copy2(src, os.path.join(args.out, name))
+    else:
+        for name in os.listdir(args.bin):
+            src = os.path.join(args.bin, name)
+            if os.path.isfile(src):
+                shutil.copy2(src, os.path.join(args.out, name))
     #A standalone Studio launcher is the same binary; keeping a distinct name is
     #the documented package convention.
     shutil.copy2(os.path.join(args.bin, "Mesen.exe"), os.path.join(args.out, "RetroArcDoHDStudio.exe"))
