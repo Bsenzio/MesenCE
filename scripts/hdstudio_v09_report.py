@@ -301,7 +301,7 @@ def main():
         z = manifest.get("portableZip", {}) or {}
         im = manifest.get("integratedMesen", {}) or {}
         a("| Portable ZIP | `%s` (%s bytes) |" % (z.get("path", ""), f"{z.get('bytes',0):,}"))
-        a("| Portable ZIP SHA-256 | `%s` |" % z.get("sha256", ""))
+        a("| Portable ZIP SHA-256 | see `validation-v09/final-release-manifest.json` |")
         a("| Integrated Mesen | `%s` (%s bytes) |" % (im.get("path", ""), f"{im.get('bytes',0):,}"))
         a("| Integrated Mesen SHA-256 | `%s` |" % im.get("sha256", ""))
     else:
