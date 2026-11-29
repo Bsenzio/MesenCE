@@ -166,11 +166,30 @@ def main():
         a("| Gap kind | Resolved | Partial | Unresolved |")
         a("|---|---:|---:|---:|")
         kinds = sorted({k.split("|", 1)[0] for k in gap_outcomes})
+        resolved_sum = partial_sum = unresolved_sum = 0
         for kind in kinds:
             resolved = gap_outcomes.get(kind + "|resolved", 0)
             partial = gap_outcomes.get(kind + "|partially-resolved", 0)
             unresolved = gap_outcomes.get(kind + "|unresolved", 0)
+            resolved_sum += resolved
+            partial_sum += partial
+            unresolved_sum += unresolved
             a("| `%s` | %s | %s | %s |" % (kind, f"{resolved:,}", f"{partial:,}", f"{unresolved:,}"))
+        assert resolved_sum == t.get("gapsResolved", 0), (
+            "gap table resolved sum %d != stated total %d" % (resolved_sum, t.get("gapsResolved", 0)))
+        assert partial_sum == t.get("gapsPartial", 0), (
+            "gap table partial sum %d != stated total %d" % (partial_sum, t.get("gapsPartial", 0)))
+        assert unresolved_sum == t.get("gapsUnresolved", 0), (
+            "gap table unresolved sum %d != stated total %d" % (unresolved_sum, t.get("gapsUnresolved", 0)))
+        a("| **Total** | **%s** | **%s** | **%s** |" % (
+            f"{resolved_sum:,}", f"{partial_sum:,}", f"{unresolved_sum:,}"))
+        rec = m.get("gapReconciliation", {}) or {}
+        if rec.get("graphUnreconciledResolved"):
+            a("")
+            a("Audit: the evidence graph contains %s additional resolved gap nodes "
+              "with no terminal outcome (five ROMs processed twice). The terminal "
+              "gap report is authoritative; those nodes are excluded."
+              % f"{rec['graphUnreconciledResolved']:,}")
     a("")
     a("## 7. Hybrid and dynamic evidence")
     a("")
@@ -216,6 +235,33 @@ def main():
     a("row is never counted as verified when the HD pack was inactive, a footprint")
     a("was absent, or gameplay state differed.")
     a("")
+    a("**Audit correction (v0.9.1).** The counts above are the legacy-footprint")
+    a("metric. A footprint is one rectangle per selected asset, not every on-screen")
+    a("occurrence. The comparison is exact RGB after NEAREST upscaling, with no")
+    a("brightness normalization; enabling HD packs changes the whole-frame")
+    a("brightness on some titles (measured gain up to 1.264), and Mesen draws")
+    a("background HD tiles on the 8x8 name-table grid without the fine-scroll")
+    a("remainder. The legacy outside count is therefore not composition collateral.")
+    a("The occurrence-level metric in `validation-v09/v091/occurrence/` replaces it;")
+    a("the legacy numbers are retained and labelled. See")
+    a("`docs/PHASE0_ANSWERS_v0.9.1.md` and `docs/MEASUREMENT_CORRECTIONS_v0.9.1.md`.")
+    occ = load(os.path.join(os.path.dirname(metrics_path), "v091", "occurrence", "occurrence-results.json"), {})
+    if occ.get("aggregate"):
+        oa = occ["aggregate"]
+        a("")
+        a("| Occurrence-level result (fresh v0.9.1 computation) | HD pixels |")
+        a("|---|---:|")
+        a("| Intended occurrences | %s |" % f"{oa['pixels']['intended']:,}")
+        a("| Same-object repeats | %s |" % f"{oa['pixels']['same-object-repeat']:,}")
+        a("| Foreign-object occurrences | %s |" % f"{oa['pixels']['foreign-object']:,}")
+        a("| Unattributed replacement evidence | %s |" % f"{oa['pixels']['unattributed']:,}")
+        a("| Engine/renderer anomalies | %s |" % f"{oa['anomalyPixels']:,}")
+        a("| Rows with foreign-object pixels | %s of %s |" % (oa["rowsWithForeign"], oa["rows"]))
+        a("")
+        a("The occurrence metric reclassifies 86 rows that the legacy metric called")
+        a("independent: they have no changed pixel outside the selected rectangles but")
+        a("do have foreign-object occurrences of the same keys elsewhere on screen.")
+    a("")
     a("## 9. Background, animation, CHR-RAM and contextual independence")
     a("")
     a("| Benchmark | Result |")
@@ -251,21 +297,25 @@ def main():
     a("## 11. Controlled scientific comparison")
     a("")
     a("Sample: 30 library ROMs stratified across development, validation and")
-    a("holdout. Variants: static-only, dynamic-only, hybrid, hybrid+resolve.")
+    a("holdout. The four labels are retained for continuity, but the audit in")
+    a("`docs/PHASE0_ANSWERS_v0.9.1.md` shows that the three runtime variants read")
+    a("the same pre-existing v0.6 captures. The table is therefore a")
+    a("static-vs-existing-evidence comparison, not an exploration experiment.")
     a("")
-    a("| Variant | Rows | Failed | Observed CHR-ROM | Observed CHR-RAM | Assets | Compositions | Gaps resolved | Seconds |")
-    a("|---|---:|---:|---:|---:|---:|---:|---:|---:|")
+    a("| Variant | Rows | Failed | Observed CHR-ROM | Observed CHR-RAM | Assets | Compositions | Gaps resolved | Frames read | Emulated frames | Seconds |")
+    a("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
     for name in ("static-only", "dynamic-only", "hybrid", "hybrid+resolve"):
         v = sci.get(name, {}) or {}
-        a("| %s | %s | %s | %s | %s | %s | %s | %s | %s |" % (
+        a("| %s | %s | %s | %s | %s | %s | %s | %s | %s | 0 | %s |" % (
             name, v.get("rows", 0), v.get("failed", 0),
             f"{v.get('observedChrRomPatterns',0):,}", f"{v.get('observedChrRamPatterns',0):,}",
             f"{v.get('assetsExposed',0):,}", f"{v.get('compositions',0):,}",
-            f"{v.get('gapsResolved',0):,}", v.get("seconds", 0)))
+            f"{v.get('gapsResolved',0):,}", f"{v.get('runtimeFrames',0):,}", v.get("seconds", 0)))
     a("")
     a("These are exact counts on the sample, not completeness percentages for an")
-    a("unknown whole-game graphical inventory. Runtime frame counts are recorded in")
-    a("`science-v09.json`; the resolver adds no emulated frames.")
+    a("unknown whole-game graphical inventory. `Frames read` is the sum of")
+    a("`frames=` values in the pre-existing v0.6 capture files; the emulator was")
+    a("not started. The resolver adds no emulated frames either.")
     a("")
     a("## 12. Native application acceptance")
     a("")
@@ -301,9 +351,14 @@ def main():
         z = manifest.get("portableZip", {}) or {}
         im = manifest.get("integratedMesen", {}) or {}
         a("| Portable ZIP | `%s` (%s bytes) |" % (z.get("path", ""), f"{z.get('bytes',0):,}"))
-        a("| Portable ZIP SHA-256 | see `validation-v09/final-release-manifest.json` |")
+        a("| Portable ZIP SHA-256 | `%s` |" % z.get("sha256", "see manifest"))
         a("| Integrated Mesen | `%s` (%s bytes) |" % (im.get("path", ""), f"{im.get('bytes',0):,}"))
         a("| Integrated Mesen SHA-256 | `%s` |" % im.get("sha256", ""))
+    pkg = m.get("package", {}) or {}
+    for info in pkg.get("files", []) or []:
+        if info.get("name") in ("MesenCore.dll", "Mesen.dll"):
+            a("| %s | %s bytes, SHA-256 `%s` |" % (
+                info.get("name"), f"{info.get('bytes',0):,}", info.get("sha256", "")))
     else:
         a("| Portable package | manifest not present at report generation |")
     try:

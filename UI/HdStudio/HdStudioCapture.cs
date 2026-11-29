@@ -155,6 +155,7 @@ namespace Mesen.HdStudio
 			public int ArchStreams;
 			public bool ArchNoStructural;
 			public bool ArchNoResolve;
+			public bool ArchCompositionsOnly;
 			public int ArchGapSeconds;
 			public bool ArchForce;
 			public bool ArchSelfTest;
@@ -1223,6 +1224,7 @@ namespace Mesen.HdStudio
 							break;
 						case "arch-no-structural": opt.ArchNoStructural = true; break;
 						case "arch-no-resolve": opt.ArchNoResolve = true; break;
+						case "arch-compositions-only": opt.ArchCompositionsOnly = true; break;
 						case "arch-gap-seconds":
 							if(!int.TryParse(value, out opt.ArchGapSeconds) || opt.ArchGapSeconds < 1) {
 								opt.Errors.Add("invalid archaeology gap-resolution seconds (>=1): " + value);
@@ -1421,7 +1423,8 @@ namespace Mesen.HdStudio
 			options.IncludeStructural = !opt.ArchNoStructural;
 			options.RunDynamicConfirmation = opt.ArchDynamic;
 			options.DynamicFrames = opt.ArchFrames;
-			options.ResolveGaps = !opt.ArchNoResolve;
+			options.ResolveGaps = !opt.ArchNoResolve || opt.ArchCompositionsOnly;
+			options.CompositionsOnly = opt.ArchCompositionsOnly;
 			options.MaxGapResolutionSeconds = opt.ArchGapSeconds > 0 ? opt.ArchGapSeconds : options.MaxGapResolutionSeconds;
 			options.Force = opt.ArchForce;
 			options.EngineFingerprint = HdStudioEvidenceGraph.ComputeEngineFingerprint();
@@ -1454,7 +1457,7 @@ namespace Mesen.HdStudio
 			Log("  --compile: rebuild HdStudio/project.hdstudio.json as a standard Mesen pack (--validate checks it without writing).");
 			Log("  --export [--export-root=DIR|--export-to=DIR] [--minimal] [--install]: stage, validate and install a distributable pack.");
 			Log("  --discover=quick|deep|replay|assisted [--discover-budget=N]: resumable, chunked discovery with a session file.");
-			Log("  --archaeology [--arch-mode=quick|deep|exhaustive] [--arch-dynamic [--arch-frames=N]] [--arch-assets=N|0] [--arch-no-resolve] [--arch-gap-seconds=N]: static-first RetroArchaeology; writes a paginated HdStudio/archaeology catalog and executes automatic gap resolution.");
+			Log("  --archaeology [--arch-mode=quick|deep|exhaustive] [--arch-dynamic [--arch-frames=N]] [--arch-assets=N|0] [--arch-no-resolve] [--arch-compositions-only] [--arch-gap-seconds=N]: static-first RetroArchaeology; writes a paginated HdStudio/archaeology catalog and executes automatic gap resolution.");
 			Log("  --arch-selftest: run the synthetic archaeology, graph, catalog and batch fixtures (no ROM needed).");
 			Log("  --arch-batch=DIR [--arch-out-root=DIR] [--arch-parallel=N]: run the same RetroArchaeology pipeline over every .nes below DIR.");
 			Log("  --arch-evidence=DIR: read existing tiles/capture evidence read-only (single ROM); --arch-evidence-map=FILE: title->pack-folder JSON for batch correlation.");

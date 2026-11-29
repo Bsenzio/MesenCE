@@ -121,6 +121,18 @@ namespace Mesen.HdStudio
 				graph.Notes.Add("Gap resolution prepass stopped: " + ex.Message);
 			}
 
+			if(options.CompositionsOnly) {
+				result.NewNodes = Math.Max(0, graph.Nodes.Count - nodesBefore);
+				result.NewEdges = Math.Max(0, graph.Edges.Count - edgesBefore);
+				result.Seconds = Math.Round(watch.Elapsed.TotalSeconds, 3);
+				graph.Notes.Add("Composition reconstruction only: " + result.Compositions.ToString(CultureInfo.InvariantCulture) +
+					" observed compositions, " + result.AnimationSequences.ToString(CultureInfo.InvariantCulture) +
+					" observed animation sequences, " + result.Metatiles.ToString(CultureInfo.InvariantCulture) +
+					" metatiles. Gap resolution was not executed (measurement ablation).");
+				WriteReport(packFolder, graph, result);
+				return result;
+			}
+
 			List<HdStudioGap> gaps = graph.Gaps.Values
 				.OrderByDescending(g => g.Priority)
 				.ThenBy(g => g.Id, StringComparer.Ordinal)

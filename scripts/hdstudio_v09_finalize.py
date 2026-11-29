@@ -155,10 +155,26 @@ def main():
                 evidence_bytes += os.path.getsize(os.path.join(folder, name))
             except OSError:
                 pass
-    if totals["gapsResolvedGraph"] + totals["gapsPartialGraph"] + totals["gapsUnresolvedGraph"] > 0:
-        totals["gapsResolved"] = totals["gapsResolvedGraph"]
-        totals["gapsPartial"] = totals["gapsPartialGraph"]
-        totals["gapsUnresolved"] = totals["gapsUnresolvedGraph"]
+    # The terminal per-ROM gap report is authoritative. The evidence graph can
+    # retain resolved nodes from an earlier resolver pass after a rerun rewrote
+    # gap-resolutions.json; using graph totals silently creates gaps that have no
+    # terminal outcome. Keep the graph totals for audit, but do not substitute
+    # them for the report totals.
+    outcome_resolved = sum(v for k, v in gap_outcomes.items() if k.endswith("|resolved"))
+    outcome_partial = sum(v for k, v in gap_outcomes.items() if k.endswith("|partially-resolved"))
+    outcome_unresolved = sum(v for k, v in gap_outcomes.items() if k.endswith("|unresolved"))
+    if outcome_resolved + outcome_partial + outcome_unresolved > 0:
+        assert totals["gapsResolved"] == outcome_resolved, (
+            "resolved summary/outcome mismatch: %d != %d" % (totals["gapsResolved"], outcome_resolved))
+        assert totals["gapsPartial"] == outcome_partial, (
+            "partial summary/outcome mismatch: %d != %d" % (totals["gapsPartial"], outcome_partial))
+        assert totals["gapsUnresolved"] == outcome_unresolved, (
+            "unresolved summary/outcome mismatch: %d != %d" % (totals["gapsUnresolved"], outcome_unresolved))
+    totals["gapGraphResolved"] = totals.pop("gapsResolvedGraph")
+    totals["gapGraphPartial"] = totals.pop("gapsPartialGraph")
+    totals["gapGraphUnresolved"] = totals.pop("gapsUnresolvedGraph")
+    totals["gapGraphUnreconciledResolved"] = (
+        totals["gapGraphResolved"] - totals["gapsResolved"])
     result = {
         "generatedAtUtc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "batchSummary": os.path.join(args.static, "archaeology-batch.json"),
@@ -167,6 +183,17 @@ def main():
         "byMapper": dict(sorted(by_mapper.items(), key=lambda kv: int(kv[0]) if kv[0].isdigit() else 9999)),
         "byChr": by_chr,
         "gapOutcomes": dict(sorted(gap_outcomes.items())),
+        "gapReconciliation": {
+            "terminalResolved": totals["gapsResolved"],
+            "terminalPartial": totals["gapsPartial"],
+            "terminalUnresolved": totals["gapsUnresolved"],
+            "graphResolved": totals["gapGraphResolved"],
+            "graphPartial": totals["gapGraphPartial"],
+            "graphUnresolved": totals["gapGraphUnresolved"],
+            "graphUnreconciledResolved": totals["gapGraphUnreconciledResolved"],
+            "authority": "each ROM's gap-resolutions.json terminal outcomes",
+        },
+        "package": load(os.path.join(args.root, "v091", "final-package-sha256.json"), {}),
         "evidence": {
             "files": evidence_files,
             "bytes": evidence_bytes,

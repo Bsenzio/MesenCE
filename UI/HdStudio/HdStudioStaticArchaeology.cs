@@ -17,6 +17,7 @@ namespace Mesen.HdStudio
 		public bool UseExistingRuntimeEvidence = true;
 		public bool RunDynamicConfirmation = false;
 		public bool ResolveGaps = true;
+		public bool CompositionsOnly = false; //measurement-only: rebuild observed objects, do not resolve gaps
 		public int DynamicFrames = 1800;
 		public int MaxAssets = 256;
 		public int MaxCandidateStreams = 128;
@@ -43,6 +44,7 @@ namespace Mesen.HdStudio
 				UseExistingRuntimeEvidence = UseExistingRuntimeEvidence,
 				RunDynamicConfirmation = RunDynamicConfirmation,
 				ResolveGaps = ResolveGaps,
+				CompositionsOnly = CompositionsOnly,
 				DynamicFrames = DynamicFrames,
 				MaxAssets = MaxAssets,
 				MaxCandidateStreams = MaxCandidateStreams,
