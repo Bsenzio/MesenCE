@@ -1133,6 +1133,13 @@ namespace Mesen.Windows
 					When = "Last edited " + File.GetLastWriteTime(projectPath).ToString("MMM d, HH:mm", CultureInfo.InvariantCulture)
 				});
 			}
+			//The same game can have several project folders; show each game once, newest first.
+			rows = rows
+				.OrderByDescending(r => File.GetLastWriteTime(r.Path))
+				.GroupBy(r => r.Game == "NES project" ? r.Path : r.Game, StringComparer.OrdinalIgnoreCase)
+				.Select(g => g.First())
+				.Take(8)
+				.ToList();
 			_recentProjectsList.ItemsSource = rows;
 			_welcomeStatusText.Text = rows.Count == 0
 				? "No recent project yet. Open a NES game to create one."

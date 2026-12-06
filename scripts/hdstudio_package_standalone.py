@@ -54,7 +54,8 @@ def main():
 
     subprocess.run([args.dotnet, "publish", str(REPO / "UI" / "UI.csproj"), "-c", "Release", "-r", "win-x64",
                     "--self-contained", "true", "-p:Platform=x64", "-p:SolutionDir=" + str(REPO) + os.sep,
-                    "-p:SelfContained=true", "-o", str(out)], check=True)
+                    "-p:SelfContained=true", "-p:OutputPath=" + str(args.out.resolve() / (".build-" + name)) + os.sep,
+                    "-o", str(out)], check=True)  # separate build folder: keeps bin\Release framework-dependent
 
     shutil.copy2(core, out / "MesenCore.dll")
     shutil.copy2(out / "Mesen.exe", out / "RetroArcDoHDStudio.exe")

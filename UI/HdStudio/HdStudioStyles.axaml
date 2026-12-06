@@ -465,10 +465,12 @@
     <Setter Property="Padding" Value="0,6" />
   </Style>
 
-  <Style Selector="Expander /template/ ToggleButton /template/ Border">
+  <Style Selector="Expander /template/ ToggleButton /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource StudioPanelBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource StudioBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Foreground" Value="{DynamicResource StudioTextBrush}" />
   </Style>
 
   <Style Selector="ScrollViewer">
