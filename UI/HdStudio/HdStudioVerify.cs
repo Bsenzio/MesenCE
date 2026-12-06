@@ -382,7 +382,7 @@ namespace Mesen.HdStudio
 			sb.AppendLine("@media (max-width:640px){.pair{grid-template-columns:1fr}}</style></head><body><main>");
 			sb.AppendLine($"<h1>HD pack verification — {E(Path.GetFileName(_romPath))}</h1>");
 			sb.AppendLine(hdLoaded
-				? $"<p class=\"ok\"><b>✔ The HD pack is active.</b> The game is rendered at {hdSize.Width}×{hdSize.Height} instead of {originalSize.Width}×{originalSize.Height}.</p>"
+				? $"<p class=\"ok\"><b>The HD pack loaded.</b> The game is rendered at {hdSize.Width}×{hdSize.Height} instead of {originalSize.Width}×{originalSize.Height}. This does not check that the picture is correct.</p>"
 				: "<p class=\"bad\"><b>✘ The HD pack did not load.</b> The game was rendered at its original resolution.</p>");
 			sb.AppendLine("<p>The same game frames, without the pack (left) and with the pack (right). Click an image to see it at full size.</p>");
 

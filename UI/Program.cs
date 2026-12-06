@@ -52,7 +52,8 @@ namespace Mesen
 
 			Environment.CurrentDirectory = ConfigManager.HomeFolder;
 
-			if(HdStudio.HdStudioCapture.IsHdStudio(args) && !File.Exists(ConfigManager.GetConfigFile())) {
+			bool studioWindow = args.Contains("--hdstudio-ui") || IsStudioLauncher();
+			if((studioWindow || HdStudio.HdStudioCapture.IsHdStudio(args)) && !File.Exists(ConfigManager.GetConfigFile())) {
 				//Headless mode: create the default configuration instead of showing the setup wizard
 				ConfigManager.CreateConfig(false);
 				Environment.CurrentDirectory = ConfigManager.HomeFolder;
@@ -86,8 +87,9 @@ namespace Mesen
 
 			//Standalone/integrated Studio entry point: a normal Avalonia lifetime whose main
 			//window is the Studio instead of the emulator window.
-			if(args.Contains("--hdstudio-ui") || IsStudioLauncher()) {
+			if(studioWindow) {
 				App.HdStudioMode = true;
+				ConfigManager.DisableSaveSettings = true; //never overwrite the emulator settings
 				App.HdStudioRomPath = FindStudioRom(args);
 				App.HdStudioPackFolder = FindOption(args, "--pack=");
 				Program.CommandLineArgs = (string[])args.Clone();

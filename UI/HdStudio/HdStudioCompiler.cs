@@ -15,7 +15,10 @@ namespace Mesen.HdStudio
 		public bool Success;
 		public int CompiledReplacements;
 		public int SkippedReplacements;
+		/// <summary>Tile entries authored from the project's replacements.</summary>
 		public int TileEntries;
+		/// <summary>All tile entries in the written pack, base capture included.</summary>
+		public int PackTiles;
 		public int Images;
 		public string HiresPath = "";
 		public readonly List<string> Errors = new();
@@ -63,6 +66,7 @@ namespace Mesen.HdStudio
 			if(catalog.Assets.Count == 0) {
 				result.Warnings.Add("No asset catalog was found; replacements are compiled from their stored cells only.");
 			}
+			HdStudioLiveKeys liveKeys = HdStudioLiveKeys.Load(project.PackFolder);
 
 			int scale = Math.Clamp(project.OutputScale, 1, 10);
 			List<HdStudioReplacement> managed = project.Replacements
@@ -116,6 +120,7 @@ namespace Mesen.HdStudio
 						Pattern = t.Pattern,
 						TileData = t.TileData,
 						ChrType = t.ChrType,
+						ChrAddr = t.ChrAddress,
 						X = t.X,
 						Y = t.Y,
 						FlipH = t.FlipH,
@@ -132,6 +137,10 @@ namespace Mesen.HdStudio
 					if(specs.Count == 0) {
 						result.Errors.Add($"{replacement.AssetName}: no tile occurrences are known for this asset.");
 						continue;
+					}
+					specs = liveKeys.ExpandChrRamTiles(specs, out int expandedKeys);
+					if(expandedKeys > 0) {
+						Report($"{replacement.AssetName}: stable keys expanded over {expandedKeys} additional observed CHR-RAM upload(s) at the same address.");
 					}
 
 					HdStudioArtwork.ArtworkImage image = HdStudioArtwork.LoadImage(sourcePath);
@@ -295,6 +304,8 @@ namespace Mesen.HdStudio
 				}
 			}
 			result.Images = baseImageCount + outputs.Count;
+			NormalizeOptions(output);
+			result.PackTiles = output.Sum(l => l.Split("<tile>").Length - 1);
 
 			result.Success = result.Errors.Count == 0;
 			if(!dryRun && result.Success) {
@@ -317,7 +328,7 @@ namespace Mesen.HdStudio
 			foreach(string warning in result.Warnings) {
 				Report("Warning: " + warning);
 			}
-			Report($"Build {(result.Success ? "succeeded" : "failed")}: {result.CompiledReplacements} replacements, {result.TileEntries} tile entries, {result.Images} images, {result.Errors.Count} error(s), {result.Warnings.Count} warning(s).");
+			Report($"Build {(!result.Success ? "failed" : result.PackTiles == 0 ? "produced an empty pack" : "succeeded")}: {result.CompiledReplacements} replacements, {result.TileEntries} tile entries, {result.Images} images, {result.Errors.Count} error(s), {result.Warnings.Count} warning(s).");
 			return result;
 		}
 
@@ -368,6 +379,49 @@ namespace Mesen.HdStudio
 				messages.Add(ex.Message);
 				return "";
 			}
+		}
+
+		/// <summary>
+		/// Capture marks most entries as "default tile" (trailing Y): Mesen then draws them for
+		/// every palette, in the colours of the one captured. Text and scores showed in another
+		/// screen's colours (Bubble Bobble title: 41,072 px). Without the mark an unseen palette
+		/// falls back to the original NES graphics, which are correct.
+		/// </summary>
+		private static void ClearDefaultTileFlags(List<string> lines)
+		{
+			for(int i = 0; i < lines.Count; i++) {
+				if(lines[i].Contains("<tile>", StringComparison.Ordinal)) {
+					//An element can hold several newline-separated entries.
+					lines[i] = System.Text.RegularExpressions.Regex.Replace(lines[i], @",Y(?=?$)", ",N", System.Text.RegularExpressions.RegexOptions.Multiline);
+				}
+			}
+		}
+
+		private static void NormalizeOptions(List<string> lines)
+		{
+			ClearDefaultTileFlags(lines);
+			const string tag = "<options>";
+			for(int i = lines.Count - 1; i >= 0; i--) {
+				if(!lines[i].StartsWith(tag, StringComparison.Ordinal)) {
+					continue;
+				}
+				string[] options = lines[i].Substring(tag.Length).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+				if(options.Length == 0) {
+					lines.RemoveAt(i);
+				} else {
+					lines[i] = tag + string.Join(",", options);
+				}
+			}
+		}
+
+		/// <summary>The capture-generated pack without any replacement. Reads only.</summary>
+		public static List<string> ReadBaseLines(HdStudioProject project)
+		{
+			string basePath = Path.Combine(project.ProjectFolder, BaseFileName);
+			string hires = File.Exists(basePath) ? basePath : Path.Combine(project.PackFolder, "hires.txt");
+			List<string> lines = File.Exists(hires) ? SanitizeManaged(File.ReadAllLines(hires).ToList()) : new List<string>();
+			NormalizeOptions(lines);
+			return lines;
 		}
 
 		private static List<string> LoadBase(HdStudioProject project, string hiresPath, HdStudioCompileResult result, Action<string> report)

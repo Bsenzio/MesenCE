@@ -246,6 +246,9 @@ namespace Mesen.Windows
 				_statusText.Text = _summary.AssetsExposed + " assets (" + _summary.AssetsObserved + " observed, " + _summary.AssetsStatic +
 					" static, " + _summary.CatalogPages + " page(s)), " + _summary.CandidateStreams + " PRG candidates, " +
 					_summary.GapsResolved + " gaps resolved, " + _summary.GapsActive + " unresolved/partial.";
+				if(_summary.AssetsExposed == 0) {
+					_statusText.Text = "No graphics were extracted (mapper " + _summary.Mapper + ", " + _summary.ChrMode + "). Nothing can be replaced; this game or mapper may not be supported.";
+				}
 				_catalogPathText.Text = _catalogPath;
 				_statusLeft.Text = "Catalog loaded. Static patterns are extraction; observed patterns have runtime witnesses; replacement verification is separate.";
 				_phaseText.Text = "Catalog loaded";
@@ -649,6 +652,17 @@ namespace Mesen.Windows
 			_detailStatusBadge.Classes.Set("error", kind == "error");
 		}
 
+        private void Reconstruction_Click(object? sender, RoutedEventArgs e)
+        {
+            try {
+                if(!File.Exists(_romPath) || !Directory.Exists(_packFolder)) {
+                    _statusText.Text = "Selecciona una ROM y un pack primero.";
+                    return;
+                }
+                using var process = HdStudioReconstruction.Start(_romPath, _packFolder);
+            } catch(Exception ex) { _statusText.Text = ex.Message; }
+        }
+
 		private void OpenInStudio_Click(object? sender, RoutedEventArgs e)
 		{
 			if(_selectedAsset == null || _romPath.Length == 0) {
@@ -693,20 +707,20 @@ namespace Mesen.Windows
 
 	internal sealed class HdStudioArchaeologyAssetRow
 	{
-		public string Id = "";
-		public string Name = "";
-		public string Kind = "";
-		public string Status = "";
-		public string Provenance = "";
-		public string GraphNode = "";
-		public string Detail = "";
-		public string Notes = "";
-		public string OriginalImage = "";
-		public string Pattern = "";
-		public string ChrType = "";
+		public string Id { get; set; } = "";
+		public string Name { get; set; } = "";
+		public string Kind { get; set; } = "";
+		public string Status { get; set; } = "";
+		public string Provenance { get; set; } = "";
+		public string GraphNode { get; set; } = "";
+		public string Detail { get; set; } = "";
+		public string Notes { get; set; } = "";
+		public string OriginalImage { get; set; } = "";
+		public string Pattern { get; set; } = "";
+		public string ChrType { get; set; } = "";
 		public int ChrAddress = -1;
-		public string Palette = "";
-		public string ConfidenceText = "";
+		public string Palette { get; set; } = "";
+		public string ConfidenceText { get; set; } = "";
 		public bool Observed;
 		public bool Replaceable;
 		public double Confidence;
@@ -791,14 +805,14 @@ namespace Mesen.Windows
 
 	internal sealed class HdStudioArchaeologyCandidateRow
 	{
-		public string Id = "";
-		public string Name = "";
-		public string Status = "";
-		public string Detail = "";
-		public string Provenance = "";
-		public string GraphNode = "";
-		public string ConfidenceText = "";
-		public string Preview = "";
+		public string Id { get; set; } = "";
+		public string Name { get; set; } = "";
+		public string Status { get; set; } = "";
+		public string Detail { get; set; } = "";
+		public string Provenance { get; set; } = "";
+		public string GraphNode { get; set; } = "";
+		public string ConfidenceText { get; set; } = "";
+		public string Preview { get; set; } = "";
 		internal string PackFolder = "";
 		private Func<HdStudioArchaeologyThumbSource, Bitmap?>? _loader;
 		private bool _loaded;
@@ -855,12 +869,12 @@ namespace Mesen.Windows
 
 	internal sealed class HdStudioArchaeologyGapRow
 	{
-		public string Id = "";
-		public string Kind = "";
-		public string Description = "";
-		public string Action = "";
-		public string Status = "";
-		public string PriorityText = "";
+		public string Id { get; set; } = "";
+		public string Kind { get; set; } = "";
+		public string Description { get; set; } = "";
+		public string Action { get; set; } = "";
+		public string Status { get; set; } = "";
+		public string PriorityText { get; set; } = "";
 		public string Detail => Description;
 
 		public static HdStudioArchaeologyGapRow? FromJson(JsonElement item)

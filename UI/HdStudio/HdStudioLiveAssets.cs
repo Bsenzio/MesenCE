@@ -215,6 +215,7 @@ namespace Mesen.HdStudio
 			}
 
 			ReadBackgrounds(live, romKey, rom, assets, limitHits, log);
+			ExpandStableChrRamKeys(studio, assets, log);
 
 			if(liveFrames > 0) {
 				log($"Assets: live capture rebuilt {metasprites.Count} compositions from {liveFrames:N0} sampled frames / {occurrenceCount:N0} sprite occurrences, {sequences} animation track(s), {tracks.Count} temporal track(s).");
@@ -526,6 +527,70 @@ namespace Mesen.HdStudio
 		private static int ParseInt(string value, int fallback)
 		{
 			return int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int result) ? result : fallback;
+		}
+
+		/// <summary>
+		/// A CHR-RAM composition is identified by the bytes uploaded at one instant.
+		/// The same sprite slot is rewritten across levels/animations, so the catalog
+		/// entry would otherwise go stale. Append every upload observed at the same
+		/// CHR address as an alternate key on the same tile. Raw pattern records are
+		/// already one-per-observed-key and are left alone.
+		/// </summary>
+		private static void ExpandStableChrRamKeys(string studio, List<HdStudioAssets.Asset> assets, Action<string> log)
+		{
+			string packFolder = Path.GetFullPath(Path.Combine(studio, ".."));
+			HdStudioLiveKeys live = HdStudioLiveKeys.Load(packFolder);
+			if(live.TotalCheckpoints == 0) {
+				return;
+			}
+			int expandedAssets = 0;
+			int expandedTiles = 0;
+			foreach(HdStudioAssets.Asset asset in assets) {
+				if(asset.Kind == "rawPattern" || asset.Tiles.Count == 0 || asset.Tiles.Count > 64) {
+					continue;
+				}
+				HashSet<string> seen = new(StringComparer.OrdinalIgnoreCase);
+				foreach(HdStudioAssets.TileRef tile in asset.Tiles) {
+					seen.Add(tile.X + "," + tile.Y + "," + (tile.TileData ?? "") + "," + tile.Palette +
+						"," + (tile.FlipH ? 1 : 0) + (tile.FlipV ? 2 : 0));
+				}
+				List<HdStudioAssets.TileRef> additions = new();
+				foreach(HdStudioAssets.TileRef tile in asset.Tiles.ToList()) {
+					if(tile.TileData == null || tile.TileData.Length != 32 ||
+						!tile.ChrType.Contains("ChrRam", StringComparison.OrdinalIgnoreCase)) {
+						continue;
+					}
+					foreach(string alt in live.AlternateKeys(tile.TileData, tile.Palette, tile.ChrAddr)) {
+						string data = alt.Split('|')[0];
+						string key = tile.X + "," + tile.Y + "," + data + "," + tile.Palette +
+							"," + (tile.FlipH ? 1 : 0) + (tile.FlipV ? 2 : 0);
+						if(!seen.Add(key)) {
+							continue;
+						}
+						additions.Add(new HdStudioAssets.TileRef() {
+							X = tile.X,
+							Y = tile.Y,
+							Pattern = data,
+							TileData = data,
+							Palette = tile.Palette,
+							FlipH = tile.FlipH,
+							FlipV = tile.FlipV,
+							Priority = tile.Priority,
+							ChrAddr = tile.ChrAddr,
+							ChrType = tile.ChrType
+						});
+						expandedTiles++;
+					}
+				}
+				if(additions.Count > 0) {
+					asset.Tiles.AddRange(additions);
+					asset.ValidationNotes.Add($"CHR-RAM keys expanded over {additions.Count} alternate upload(s) observed at the same address.");
+					expandedAssets++;
+				}
+			}
+			if(expandedAssets > 0) {
+				log($"Assets: stable CHR-RAM keys expanded on {expandedAssets} asset(s), {expandedTiles} alternate tile key(s).");
+			}
 		}
 
 		private static string ShortHash(string value)

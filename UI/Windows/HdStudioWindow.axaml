@@ -97,20 +97,15 @@
       </DataTemplate>
 
       <DataTemplate x:Key="RecentTemplate">
-        <Button Classes="subtle" Padding="0" Margin="0,0,10,10" Tag="{Binding Path}" Click="RecentProject_Click">
-          <Border Classes="card" Width="220" Padding="14">
-            <StackPanel Spacing="8">
-              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
-                <Border Width="34" Height="34" CornerRadius="7" Background="{DynamicResource StudioAccentSoftBrush}">
-                  <Path Classes="icon" Data="{StaticResource Icon.FolderOpen}" Stroke="{DynamicResource StudioAccentBrush}" />
-                </Border>
-                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" MaxLines="1" />
-                  <TextBlock Text="{Binding Game}" Classes="caption" MaxLines="1" FontSize="10" />
-                </StackPanel>
-              </Grid>
-              <Path Data="{StaticResource Icon.History}" Classes="icon small" HorizontalAlignment="Left" />
-              <TextBlock Text="{Binding When}" Classes="caption" FontSize="10" />
+        <Button Classes="subtle" Padding="0" Margin="5" Tag="{Binding Path}" Click="RecentProject_Click" ToolTip.Tip="{Binding Path}">
+          <Border Classes="card" Width="210" Padding="14">
+            <StackPanel Spacing="7">
+              <Border Width="40" Height="40" CornerRadius="20" Background="{DynamicResource StudioAccentSoftBrush}" HorizontalAlignment="Center">
+                <Path Classes="icon accent" Data="{StaticResource Icon.FolderOpen}" />
+              </Border>
+              <TextBlock Text="{Binding Name}" FontWeight="SemiBold" MaxLines="1" HorizontalAlignment="Center" />
+              <TextBlock Text="{Binding Game}" Classes="caption" MaxLines="1" FontSize="10" HorizontalAlignment="Center" />
+              <TextBlock Text="{Binding When}" Classes="caption" FontSize="10" HorizontalAlignment="Center" />
             </StackPanel>
           </Border>
         </Button>
@@ -146,166 +141,108 @@
   </Window.Styles>
 
   <ThemeVariantScope Name="ThemeScope" RequestedThemeVariant="Dark" Classes="studioRoot">
-  <Grid RowDefinitions="56,*,26">
+  <Grid RowDefinitions="Auto,Auto,Auto,*,24" Background="{DynamicResource StudioBgBrush}">
+    <Menu Name="MainMenuBar" Grid.Row="0" Background="{DynamicResource StudioPanelAltBrush}">
+      <MenuItem Header="_File">
+        <MenuItem Header="Open game…" InputGesture="Ctrl+O" Click="OpenRom_Click" />
+        <MenuItem Header="Open project…" InputGesture="Ctrl+Shift+O" Click="OpenProject_Click" />
+        <MenuItem Header="Continue last project" Click="ContinueLast_Click" />
+        <Separator />
+        <MenuItem Header="Save project" InputGesture="Ctrl+S" Click="SaveProject_Click" />
+        <MenuItem Header="Reload project" Click="ReloadProject_Click" />
+        <Separator />
+        <MenuItem Header="Exit" Click="Exit_Click" />
+      </MenuItem>
+      <MenuItem Header="_Edit">
+        <MenuItem Header="Undo" InputGesture="Ctrl+Z" Click="Undo_Click" />
+        <MenuItem Header="Redo" InputGesture="Ctrl+Y" Click="Redo_Click" />
+      </MenuItem>
+      <MenuItem Header="_View">
+        <MenuItem Header="Start page" Tag="home" Click="Navigate_Click" />
+        <MenuItem Header="Animations" Tag="animations" Click="Navigate_Click" />
+        <Separator />
+        <MenuItem Header="Tile grid on/off" Click="GridToggle_Click" />
+        <MenuItem Header="Assets as grid" Click="GridView_Click" />
+        <MenuItem Header="Assets as list" Click="ListView_Click" />
+        <MenuItem Header="Bottom panel on/off" Click="ToggleBottom_Click" />
+      </MenuItem>
+      <MenuItem Header="_Tools">
+        <MenuItem Header="RetroArchaeology (scan ROM tiles)…" Click="OpenArchaeology_Click" />
+        <MenuItem Header="ROM library" Tag="library" Click="Navigate_Click" />
+        <MenuItem Header="Batch processing" Tag="batch" Click="Navigate_Click" />
+        <Separator />
+        <MenuItem Header="Validate project" Click="Validate_Click" />
+        <MenuItem Header="Open pack folder" Click="OpenPackFolder_Click" />
+        <Separator />
+        <MenuItem Header="Project settings" Tag="settings" Click="Navigate_Click" />
+      </MenuItem>
+      <MenuItem Header="_Help">
+        <MenuItem Header="User guide and shortcuts" Click="Help_Click" />
+        <MenuItem Header="First replacement tutorial" Click="ArtistTourStart_Click" />
+        <MenuItem Header="Open example project" Click="OpenExample_Click" />
+        <MenuItem Header="Online documentation" Click="OpenDocs_Click" />
+        <MenuItem Header="About" Click="About_Click" />
+      </MenuItem>
+    </Menu>
+    <Border Name="ArtistTourBubble" Grid.Row="1" IsVisible="False" Margin="12,4" Padding="14,8" CornerRadius="10"
+            Background="{DynamicResource StudioPanelAltBrush}" BorderBrush="{DynamicResource StudioAccentBrush}" BorderThickness="1">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel VerticalAlignment="Center" Spacing="3">
+          <TextBlock Name="ArtistTourTitle" FontWeight="Bold" />
+          <TextBlock Name="ArtistTourBody" TextWrapping="Wrap" Margin="0,0,12,0" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+          <Button Name="ArtistTourBack" Content="Back" Click="ArtistTourBack_Click" />
+          <Button Name="ArtistTourNext" Classes="cta" Click="ArtistTourNext_Click" />
+          <Button Content="Dismiss" Click="ArtistTourClose_Click" />
+        </StackPanel>
+      </Grid>
+    </Border>
     <!-- ============================ TOP TOOLBAR ============================ -->
-    <Border Grid.Row="0" Name="TopBar" Classes="topBar" Background="{DynamicResource StudioToolbarBrush}" BorderBrush="{DynamicResource StudioBorderBrush}" BorderThickness="0,0,0,1">
-      <Grid ColumnDefinitions="Auto,Auto,*,Auto" Margin="12,0">
-        <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-          <Border Width="32" Height="32" CornerRadius="7" Background="{DynamicResource StudioAccentBrush}">
-            <Path Data="{StaticResource Icon.Gamepad2}" Stroke="#171A1F" StrokeThickness="2" Width="19" Height="19"
-                  Fill="Transparent" StrokeLineCap="Round" StrokeJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center" />
-          </Border>
-          <StackPanel VerticalAlignment="Center" Spacing="-1">
-            <TextBlock Text="RetroArcDo" FontSize="14" FontWeight="Bold" />
-            <TextBlock Name="BrandSubtitle" Text="HD STUDIO" Classes="section" LetterSpacing="1.5" FontSize="9" />
-          </StackPanel>
-          <Border Classes="vdivider" Margin="6,12" />
-          <Path Classes="icon small" Data="{StaticResource Icon.FolderOpen}" />
-          <StackPanel Name="ProjectContextPanel" VerticalAlignment="Center" MaxWidth="250">
-            <TextBlock Name="RomText" Text="No game loaded" FontWeight="SemiBold" FontSize="12" MaxLines="1" MaxWidth="230" />
-            <TextBlock Name="ProjectText" Text="Open a NES game to begin" Classes="caption" FontSize="10" MaxLines="1" />
-          </StackPanel>
+    <Border Grid.Row="2" Name="TopBar" Classes="topBar" Background="{DynamicResource StudioToolbarBrush}" BorderBrush="{DynamicResource StudioBorderBrush}" BorderThickness="0,0,0,1">
+      <Grid ColumnDefinitions="260,*,260" Margin="12,6">
+        <StackPanel Name="ProjectContextPanel" VerticalAlignment="Center">
+          <TextBlock Name="RomText" Text="No game loaded" FontWeight="SemiBold" FontSize="12" MaxLines="1" />
+          <TextBlock Name="ProjectText" Text="File ▸ Open game" Classes="caption" FontSize="10" MaxLines="1" />
         </StackPanel>
-
-        <StackPanel Name="TopToolbar" Grid.Column="1" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center" Margin="18,0,0,0">
-          <Button Classes="tool" Click="OpenRom_Click" ToolTip.Tip="Open NES game (Ctrl+O)" AutomationProperties.Name="Open ROM">
-            <Path Classes="icon" Data="{StaticResource Icon.FolderOpen}" />
-          </Button>
-          <Button Classes="tool" Click="NewProject_Click" ToolTip.Tip="New project (Ctrl+Shift+O)" AutomationProperties.Name="New project">
-            <Path Classes="icon" Data="{StaticResource Icon.FilePlus}" />
-          </Button>
-          <Button Classes="tool" Click="SaveProject_Click" ToolTip.Tip="Save project (Ctrl+S)" AutomationProperties.Name="Save project">
-            <Path Classes="icon" Data="{StaticResource Icon.Save}" />
-          </Button>
-          <Border Classes="vdivider" Margin="5,8" />
-          <Button Name="UndoButton" Classes="tool" Click="Undo_Click" ToolTip.Tip="Undo (Ctrl+Z)" AutomationProperties.Name="Undo">
-            <Path Classes="icon" Data="{StaticResource Icon.Undo2}" />
-          </Button>
-          <Button Name="RedoButton" Classes="tool" Click="Redo_Click" ToolTip.Tip="Redo (Ctrl+Y)" AutomationProperties.Name="Redo">
-            <Path Classes="icon" Data="{StaticResource Icon.Redo2}" />
-          </Button>
-          <Border Classes="vdivider" Margin="5,8" />
-          <Button Name="RecordButton" Classes="tool" Click="Record_Click" ToolTip.Tip="Record gameplay discovery" AutomationProperties.Name="Record gameplay">
-            <Path Classes="icon" Data="{StaticResource Icon.Circle}" Stroke="{DynamicResource StudioErrorBrush}" Fill="{DynamicResource StudioErrorBrush}" Width="14" Height="14" />
-          </Button>
-          <Button Name="PauseCaptureButton" Classes="tool" Click="PauseCapture_Click" ToolTip.Tip="Pause capture" AutomationProperties.Name="Pause capture" IsEnabled="False">
-            <Path Classes="icon" Data="{StaticResource Icon.Pause}" />
-          </Button>
-          <Button Name="StopCaptureButton" Classes="tool" Click="StopCapture_Click" ToolTip.Tip="Stop capture" AutomationProperties.Name="Stop capture" IsEnabled="False">
-            <Path Classes="icon" Data="{StaticResource Icon.Square}" />
-          </Button>
-          <Button Classes="tool" Click="OpenArchaeology_Click" ToolTip.Tip="RetroArchaeology: discover graphics from the ROM without gameplay" AutomationProperties.Name="RetroArchaeology">
-            <Path Classes="icon accent" Data="{StaticResource Icon.Pickaxe}" />
-          </Button>
-          <Button Classes="tool" Click="Browse_Click" ToolTip.Tip="Import artwork" AutomationProperties.Name="Import artwork">
-            <Path Classes="icon" Data="{StaticResource Icon.ImagePlus}" />
-          </Button>
-          <Border Classes="vdivider" Margin="5,8" />
-          <Button Classes="iconText" Click="PreviewBuildInstall_Click" ToolTip.Tip="Build, install and preview in the real emulator">
-            <StackPanel Orientation="Horizontal" Spacing="7">
-              <Path Classes="icon" Data="{StaticResource Icon.Gamepad2}" />
-              <TextBlock Name="PreviewButtonText" Text="Preview in Game" />
+        <StackPanel Name="TopToolbar" Grid.Column="1" Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center" VerticalAlignment="Center">
+          <Button Classes="nav" Tag="home" Click="Navigate_Click" ToolTip.Tip="Start page" AutomationProperties.Name="Start page">
+            <StackPanel Spacing="4" HorizontalAlignment="Center">
+              <Path Classes="icon large" Data="{StaticResource Icon.House}" />
+              <TextBlock Classes="navLabel" Text="Home" />
             </StackPanel>
           </Button>
-          <Button Classes="iconText" Click="Compile_Click" ToolTip.Tip="Build HD Pack">
-            <StackPanel Orientation="Horizontal" Spacing="7">
-              <Path Classes="icon" Data="{StaticResource Icon.Package}" />
-              <TextBlock Name="BuildButtonText" Text="Build HD Pack" />
+          <Button Classes="nav" Tag="discover" Click="Navigate_Click" ToolTip.Tip="Play and record" AutomationProperties.Name="Play and record">
+            <StackPanel Spacing="4" HorizontalAlignment="Center">
+              <Path Classes="icon large" Data="{StaticResource Icon.Gamepad2}" />
+              <TextBlock Classes="navLabel" Text="Play" />
             </StackPanel>
           </Button>
-          <Button Classes="cta iconText" Click="Navigate_Click" Tag="export" ToolTip.Tip="Export HD Pack">
-            <StackPanel Orientation="Horizontal" Spacing="7">
-              <Path Classes="icon" Data="{StaticResource Icon.Upload}" />
-              <TextBlock Text="Export HD Pack" />
+          <Button Classes="nav" Tag="artwork" Click="Navigate_Click" ToolTip.Tip="Assets and artwork" AutomationProperties.Name="Assets and artwork">
+            <StackPanel Spacing="4" HorizontalAlignment="Center">
+              <Path Classes="icon large" Data="{StaticResource Icon.Pencil}" />
+              <TextBlock Classes="navLabel" Text="Artwork" />
             </StackPanel>
           </Button>
-        </StackPanel>
-
-        <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
-          <Button Classes="tool" Click="Navigate_Click" Tag="settings" ToolTip.Tip="Studio settings" AutomationProperties.Name="Settings">
-            <Path Classes="icon" Data="{StaticResource Icon.Settings}" />
+          <Button Classes="nav" Tag="gallery" Click="Navigate_Click" ToolTip.Tip="Pose index and before / after" AutomationProperties.Name="Pose index and before / after">
+            <StackPanel Spacing="4" HorizontalAlignment="Center">
+              <Path Classes="icon large" Data="{StaticResource Icon.LayoutGrid}" />
+              <TextBlock Classes="navLabel" Text="Poses" />
+            </StackPanel>
           </Button>
-          <Button Classes="tool" Click="Help_Click" ToolTip.Tip="User guide and keyboard shortcuts" AutomationProperties.Name="Help">
-            <Path Classes="icon" Data="{StaticResource Icon.CircleHelp}" />
+          <Button Classes="nav" Tag="export" Click="Navigate_Click" ToolTip.Tip="Check and export" AutomationProperties.Name="Check and export">
+            <StackPanel Spacing="4" HorizontalAlignment="Center">
+              <Path Classes="icon large" Data="{StaticResource Icon.Package}" />
+              <TextBlock Classes="navLabel" Text="Export" />
+            </StackPanel>
           </Button>
         </StackPanel>
       </Grid>
     </Border>
 
     <!-- ============================ WORKSPACE ============================ -->
-    <Grid Grid.Row="1" Name="WorkspaceGrid" ColumnDefinitions="64,350,5,*,5,336">
+    <Grid Grid.Row="3" Name="WorkspaceGrid" ColumnDefinitions="0,330,5,*,5,320">
       <!-- Navigation rail -->
-      <Border Grid.Column="0" Name="NavRail" Classes="navRail" Background="{DynamicResource StudioPanelAltBrush}" BorderBrush="{DynamicResource StudioBorderBrush}" BorderThickness="0,0,1,0">
-        <StackPanel Margin="2,8" Spacing="2">
-          <Button Classes="nav" Tag="home" Click="Navigate_Click" ToolTip.Tip="Home">
-            <StackPanel Spacing="3">
-              <Path Classes="icon" Data="{StaticResource Icon.House}" />
-              <TextBlock Text="Home" FontSize="9.5" HorizontalAlignment="Center" />
-            </StackPanel>
-          </Button>
-          <Button Classes="nav" Tag="discover" Click="Navigate_Click" ToolTip.Tip="Discovery">
-            <StackPanel Spacing="3">
-              <Path Classes="icon" Data="{StaticResource Icon.Scan}" />
-              <TextBlock Text="Discover" FontSize="9.5" HorizontalAlignment="Center" />
-            </StackPanel>
-          </Button>
-          <Button Classes="nav" Tag="sprites" Click="Navigate_Click" ToolTip.Tip="Sprite library">
-            <StackPanel Spacing="3">
-              <Path Classes="icon" Data="{StaticResource Icon.Grid3x3}" />
-              <TextBlock Text="Sprites" FontSize="9.5" HorizontalAlignment="Center" />
-            </StackPanel>
-          </Button>
-          <Button Classes="nav" Tag="backgrounds" Click="Navigate_Click" ToolTip.Tip="Background workshop">
-            <StackPanel Spacing="3">
-              <Path Classes="icon" Data="{StaticResource Icon.Layers}" />
-              <TextBlock Text="Backgrounds" FontSize="9" HorizontalAlignment="Center" />
-            </StackPanel>
-          </Button>
-          <Button Classes="nav" Tag="animations" Click="Navigate_Click" ToolTip.Tip="Animation timeline">
-            <StackPanel Spacing="3">
-              <Path Classes="icon" Data="{StaticResource Icon.Film}" />
-              <TextBlock Text="Animations" FontSize="9" HorizontalAlignment="Center" />
-            </StackPanel>
-          </Button>
-          <Button Classes="nav" Tag="artwork" Click="Navigate_Click" ToolTip.Tip="Artwork workshop">
-            <StackPanel Spacing="3">
-              <Path Classes="icon" Data="{StaticResource Icon.Image}" />
-              <TextBlock Text="Artwork" FontSize="9.5" HorizontalAlignment="Center" />
-            </StackPanel>
-          </Button>
-          <Button Classes="nav" Tag="preview" Click="Navigate_Click" ToolTip.Tip="Game preview">
-            <StackPanel Spacing="3">
-              <Path Classes="icon" Data="{StaticResource Icon.MonitorPlay}" />
-              <TextBlock Text="Preview" FontSize="9.5" HorizontalAlignment="Center" />
-            </StackPanel>
-          </Button>
-          <Button Classes="nav" Tag="export" Click="Navigate_Click" ToolTip.Tip="Export">
-            <StackPanel Spacing="3">
-              <Path Classes="icon" Data="{StaticResource Icon.Package}" />
-              <TextBlock Text="Export" FontSize="9.5" HorizontalAlignment="Center" />
-            </StackPanel>
-          </Button>
-          <Button Classes="nav" Tag="library" Click="Navigate_Click" ToolTip.Tip="ROM library">
-            <StackPanel Spacing="3">
-              <Path Classes="icon" Data="{StaticResource Icon.Folder}" />
-              <TextBlock Text="Library" FontSize="9.5" HorizontalAlignment="Center" />
-            </StackPanel>
-          </Button>
-          <Button Classes="nav" Tag="batch" Click="Navigate_Click" ToolTip.Tip="Batch processing">
-            <StackPanel Spacing="3">
-              <Path Classes="icon" Data="{StaticResource Icon.List}" />
-              <TextBlock Text="Batch" FontSize="9.5" HorizontalAlignment="Center" />
-            </StackPanel>
-          </Button>
-          <Border Classes="divider" Margin="8,6" />
-          <Button Classes="nav" Tag="settings" Click="Navigate_Click" ToolTip.Tip="Settings and project">
-            <StackPanel Spacing="3">
-              <Path Classes="icon" Data="{StaticResource Icon.Settings}" />
-              <TextBlock Text="Settings" FontSize="9" HorizontalAlignment="Center" />
-            </StackPanel>
-          </Button>
-        </StackPanel>
-      </Border>
 
       <!-- ============================ ASSET LIBRARY ============================ -->
       <Border Grid.Column="1" Name="AssetLibraryPanel" Classes="sidePanel" Background="{DynamicResource StudioPanelBrush}" BorderBrush="{DynamicResource StudioBorderBrush}" BorderThickness="0,0,1,0">
@@ -314,7 +251,6 @@
             <StackPanel>
               <TextBlock Classes="section" Text="ASSET LIBRARY" />
               <TextBlock Name="AssetCountText" Classes="caption" Text="No catalog loaded" Margin="0,3,0,0" />
-              <TextBlock Name="AssetCountsDetailText" Classes="dim" FontSize="9.5" TextWrapping="Wrap" Margin="0,2,0,0" Text="Raw patterns · compositions · animations · backgrounds · approved · verified" />
             </StackPanel>
             <Button Grid.Column="1" Name="GridViewButton" Classes="tool active" Click="GridView_Click" ToolTip.Tip="Grid view">
               <Path Classes="icon" Data="{StaticResource Icon.LayoutGrid}" />
@@ -371,19 +307,12 @@
           </Grid>
 
           <StackPanel Grid.Row="5" Spacing="3" Margin="0,8,0,0">
-            <Button Classes="cta" HorizontalAlignment="Stretch" Click="OpenWorkshop_Click">
-              <StackPanel Orientation="Horizontal" Spacing="7" HorizontalAlignment="Center">
-                <Path Classes="icon small" Data="{StaticResource Icon.WandSparkles}" />
-                <TextBlock Text="Open in Artwork Workshop" />
-              </StackPanel>
-            </Button>
             <Button Name="LoadMoreAssetsButton" Classes="subtle" HorizontalAlignment="Stretch" Click="LoadMoreAssets_Click" IsVisible="False" Margin="0,2,0,0">
               <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
                 <Path Classes="icon small" Data="{StaticResource Icon.Plus}" />
                 <TextBlock Text="Show more assets" />
               </StackPanel>
             </Button>
-            <TextBlock Classes="caption" FontSize="10" Text="Double-click any card to edit it. Drag a PNG onto the canvas to import." TextWrapping="Wrap" />
           </StackPanel>
         </Grid>
       </Border>
@@ -395,211 +324,81 @@
         <GridSplitter Grid.Row="1" Height="5" ResizeDirection="Rows" HorizontalAlignment="Stretch" />
         <Grid Grid.Row="0" Margin="10,10,10,0">
           <!-- HOME -->
-          <Grid Name="HomePage" RowDefinitions="*,Auto">
-            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-              <StackPanel Spacing="18" Margin="8,6,8,16">
-                <Border Classes="panel" Padding="30,26" CornerRadius="10">
-                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24">
-                    <StackPanel Spacing="12">
-                      <Border Classes="badge" HorizontalAlignment="Left">
-                        <TextBlock Text="RETROARCDO HD STUDIO - v0.9 ALPHA" />
-                      </Border>
-                      <TextBlock Classes="h1" Text="Remember the game.&#10;Reimagine the art." TextWrapping="Wrap" MaxWidth="680" />
-                      <TextBlock Classes="muted" FontSize="13" TextWrapping="Wrap" MaxWidth="660"
-                                 Text="A visual remastering workshop for NES graphics. Discover original sprites and backgrounds, paint HD replacements on the original grid, preview them in the real game and export a standard Mesen HD Pack." />
-                      <WrapPanel>
-                        <Button Classes="cta" Click="OpenRom_Click" Margin="0,0,8,8" Padding="16,9">
-                          <StackPanel Orientation="Horizontal" Spacing="8">
-                            <Path Classes="icon small" Data="{StaticResource Icon.FolderOpen}" />
-                            <TextBlock Text="Open NES Game" FontWeight="SemiBold" />
-                          </StackPanel>
-                        </Button>
-                        <Button Click="OpenProject_Click" Margin="0,0,8,8" Padding="14,9">
-                          <StackPanel Orientation="Horizontal" Spacing="7">
-                            <Path Classes="icon small" Data="{StaticResource Icon.FilePlus}" />
-                            <TextBlock Text="New Project" />
-                          </StackPanel>
-                        </Button>
-                        <Button Click="ContinueLast_Click" Margin="0,0,8,8" Padding="14,9">
-                          <StackPanel Orientation="Horizontal" Spacing="7">
-                            <Path Classes="icon small" Data="{StaticResource Icon.History}" />
-                            <TextBlock Text="Continue Last Project" />
-                          </StackPanel>
-                        </Button>
-                        <Button Click="OpenExample_Click" Margin="0,0,8,8" Padding="14,9">
-                          <StackPanel Orientation="Horizontal" Spacing="7">
-                            <Path Classes="icon small" Data="{StaticResource Icon.Sparkles}" />
-                            <TextBlock Text="Open Example Project" />
-                          </StackPanel>
-                        </Button>
-                        <Button Click="OpenArchaeology_Click" Margin="0,0,8,8" Padding="14,9">
-                          <StackPanel Orientation="Horizontal" Spacing="7">
-                            <Path Classes="icon small accent" Data="{StaticResource Icon.Pickaxe}" />
-                            <TextBlock Text="RetroArchaeology" FontWeight="SemiBold" />
-                          </StackPanel>
-                        </Button>
-                      </WrapPanel>
-                    </StackPanel>
-                    <Border Grid.Column="1" Width="250" Height="220" CornerRadius="10" Background="{DynamicResource StudioPanelAltBrush}"
-                            BorderBrush="{DynamicResource StudioBorderBrush}" BorderThickness="1" ClipToBounds="True">
-                      <Grid>
-                        <c:HdStudioArtworkCanvas Name="HomePreviewCanvas" Mode="Replacement" ShowTileGrid="True" IsHitTestVisible="False" />
-                        <Border VerticalAlignment="Bottom" Background="{DynamicResource StudioOverlayBrush}" Padding="10,7">
-                          <StackPanel>
-                            <TextBlock Text="ORIGINAL GRID · HD ART" Classes="section" FontSize="9" />
-                            <TextBlock Classes="caption" Text="8×8 NES geometry is always preserved." FontSize="10" />
-                          </StackPanel>
-                        </Border>
-                      </Grid>
-                    </Border>
-                  </Grid>
+          <Grid Name="HomePage">
+            <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+              <StackPanel Spacing="18" Margin="24,40" MaxWidth="940" HorizontalAlignment="Stretch">
+                <Border Classes="medallion" HorizontalAlignment="Center">
+                  <Path Classes="icon hero accent" Data="{StaticResource Icon.Gamepad2}" />
                 </Border>
-
-                <Grid ColumnDefinitions="*,10,*,10,*">
-                  <Border Classes="card" Padding="16">
-                    <StackPanel Spacing="6">
-                      <Path Classes="icon" Data="{StaticResource Icon.Scan}" Stroke="{DynamicResource StudioInfoBrush}" HorizontalAlignment="Left" />
-                      <TextBlock Name="HomeAssetStat" Classes="h2" Text="0" />
-                      <TextBlock Classes="caption" Text="discovered graphical assets" />
-                      <TextBlock Name="HomeAssetDetail" Classes="dim" FontSize="10" Text="Open a game to build the catalog." />
+                <TextBlock Classes="h1" Text="Open a NES game to begin" HorizontalAlignment="Center" />
+                <TextBlock Classes="caption" Text="Play it, pick a pose, drop in your HD art and export the pack." HorizontalAlignment="Center" />
+                <WrapPanel HorizontalAlignment="Center">
+                  <Button Classes="tile primary" Click="OpenRom_Click" AutomationProperties.Name="Open game…">
+                    <StackPanel Spacing="10" HorizontalAlignment="Center">
+                      <Path Classes="icon hero" Data="{StaticResource Icon.Gamepad2}" />
+                      <TextBlock Classes="tileLabel" Text="Open game…" />
                     </StackPanel>
-                  </Border>
-                  <Border Grid.Column="2" Classes="card" Padding="16">
-                    <StackPanel Spacing="6">
-                      <Path Classes="icon" Data="{StaticResource Icon.CircleCheck}" Stroke="{DynamicResource StudioSuccessBrush}" HorizontalAlignment="Left" />
-                      <TextBlock Name="HomeApprovedStat" Classes="h2" Text="0" />
-                      <TextBlock Classes="caption" Text="approved replacements" />
-                      <TextBlock Name="HomeApprovedDetail" Classes="dim" FontSize="10" Text="Drafts stay local until approved." />
+                  </Button>
+                  <Button Classes="tile" Click="OpenProject_Click" AutomationProperties.Name="Open project…">
+                    <StackPanel Spacing="10" HorizontalAlignment="Center">
+                      <Path Classes="icon hero" Data="{StaticResource Icon.FolderOpen}" />
+                      <TextBlock Classes="tileLabel" Text="Open project…" />
                     </StackPanel>
-                  </Border>
-                  <Border Grid.Column="4" Classes="card" Padding="16">
-                    <StackPanel Spacing="6">
-                      <Path Classes="icon" Data="{StaticResource Icon.ShieldCheck}" Stroke="{DynamicResource StudioWarningBrush}" HorizontalAlignment="Left" />
-                      <TextBlock Name="HomeVerifiedStat" Classes="h2" Text="Not verified" />
-                      <TextBlock Classes="caption" Text="real emulator check" />
-                      <TextBlock Name="HomeVerifiedDetail" Classes="dim" FontSize="10" Text="Verify compares gameplay state." />
+                  </Button>
+                  <Button Classes="tile" Click="ContinueLast_Click" AutomationProperties.Name="Continue last project">
+                    <StackPanel Spacing="10" HorizontalAlignment="Center">
+                      <Path Classes="icon hero" Data="{StaticResource Icon.History}" />
+                      <TextBlock Classes="tileLabel" Text="Continue last project" />
                     </StackPanel>
-                  </Border>
-                </Grid>
-
-                <Grid ColumnDefinitions="*,16,340">
-                  <StackPanel>
-                    <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,8">
-                      <TextBlock Classes="h3" Text="Recent projects" />
-                      <Button Grid.Column="1" Classes="subtle" Click="OpenProject_Click" Content="Open project..." />
-                    </Grid>
-                    <ItemsControl Name="RecentProjectsList" ItemTemplate="{StaticResource RecentTemplate}">
-                      <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                          <WrapPanel />
-                        </ItemsPanelTemplate>
-                      </ItemsControl.ItemsPanel>
-                    </ItemsControl>
-                    <Border Classes="card" Padding="14" Margin="0,4,0,0">
-                      <StackPanel Spacing="7">
-                        <TextBlock Classes="h3" Text="Your first remaster" />
-                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="9">
-                          <Border Width="24" Height="24" CornerRadius="12" Background="{DynamicResource StudioAccentSoftBrush}"><TextBlock Text="1" Classes="mono" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
-                          <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="Open a NES game and let Discovery build the asset library." TextWrapping="Wrap" Classes="muted" />
-                        </Grid>
-                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="9">
-                          <Border Width="24" Height="24" CornerRadius="12" Background="{DynamicResource StudioAccentSoftBrush}"><TextBlock Text="2" Classes="mono" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
-                          <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="Choose a sprite or background and paint its HD replacement." TextWrapping="Wrap" Classes="muted" />
-                        </Grid>
-                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="9">
-                          <Border Width="24" Height="24" CornerRadius="12" Background="{DynamicResource StudioAccentSoftBrush}"><TextBlock Text="3" Classes="mono" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
-                          <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="Preview in the real game, then export a standard Mesen HD Pack." TextWrapping="Wrap" Classes="muted" />
-                        </Grid>
-                      </StackPanel>
-                    </Border>
-                  </StackPanel>
-                  <StackPanel Grid.Column="2" Spacing="10">
-                    <Border Classes="card" Padding="14">
-                      <StackPanel Spacing="7">
-                        <TextBlock Classes="h3" Text="Getting started" />
-                        <Button Classes="subtle" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Click="Help_Click">
-                          <StackPanel Orientation="Horizontal" Spacing="9">
-                            <Path Classes="icon small" Data="{StaticResource Icon.CircleHelp}" />
-                            <TextBlock Text="User guide and shortcuts" />
-                          </StackPanel>
-                        </Button>
-                        <Button Classes="subtle" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Click="OpenPackFolder_Click">
-                          <StackPanel Orientation="Horizontal" Spacing="9">
-                            <Path Classes="icon small" Data="{StaticResource Icon.FolderOpen}" />
-                            <TextBlock Text="Open local HD Packs folder" />
-                          </StackPanel>
-                        </Button>
-                        <Button Classes="subtle" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Click="OpenExample_Click">
-                          <StackPanel Orientation="Horizontal" Spacing="9">
-                            <Path Classes="icon small" Data="{StaticResource Icon.Sparkles}" />
-                            <TextBlock Text="Load the synthetic example" />
-                          </StackPanel>
-                        </Button>
-                      </StackPanel>
-                    </Border>
-                    <Border Classes="card" Padding="14">
-                      <StackPanel Spacing="5">
-                        <TextBlock Classes="section" Text="ORIGINAL GAME IS NEVER MODIFIED" />
-                        <TextBlock Classes="caption" TextWrapping="Wrap" Text="Every edit is stored in the project and compiled into a separate HD Pack. ROM bytes, tile placement, animation timing and gameplay are untouched." />
-                      </StackPanel>
-                    </Border>
-                    <TextBlock Name="WelcomeStatusText" Classes="caption" TextWrapping="Wrap" />
-                  </StackPanel>
-                </Grid>
+                  </Button>
+                </WrapPanel>
+                <TextBlock Classes="section" Text="RECENT PROJECTS" HorizontalAlignment="Center" Margin="0,18,0,0" />
+                <ItemsControl Name="RecentProjectsList" ItemTemplate="{StaticResource RecentTemplate}" HorizontalAlignment="Center">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <WrapPanel />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                </ItemsControl>
+                <TextBlock Name="WelcomeStatusText" Classes="caption" TextWrapping="Wrap" HorizontalAlignment="Center" />
               </StackPanel>
             </ScrollViewer>
           </Grid>
 
           <!-- DISCOVERY -->
           <Grid Name="DiscoveryPage" IsVisible="False" RowDefinitions="Auto,*,Auto">
-            <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,9">
-              <StackPanel>
-                <TextBlock Classes="h2" Margin="0,0,0,8" Text="Discovery" />
-                <TextBlock Classes="caption" Margin="0,6,0,0" Text="Record the running game, inspect a still frame and open any object in the Artwork Workshop." />
-              </StackPanel>
-              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
-                <Border Name="CaptureStateBadge" Classes="badge"><TextBlock Name="CaptureStateText" Text="IDLE" /></Border>
-                <Button Classes="subtle" Click="CaptureFrame_Click">
-                  <StackPanel Orientation="Horizontal" Spacing="6">
-                    <Path Classes="icon small" Data="{StaticResource Icon.ImagePlus}" />
-                    <TextBlock Text="Capture frame" />
-                  </StackPanel>
-                </Button>
-              </StackPanel>
-            </Grid>
 
             <Grid Grid.Row="1" ColumnDefinitions="*,10,286">
+              <Grid RowDefinitions="*,Auto" RowSpacing="6">
               <Border Classes="panel" CornerRadius="8" ClipToBounds="True">
                 <Grid>
                   <c:HdStudioGameplayCanvas Name="GameplayCanvas" />
-                  <Border Name="GameplayToolbar" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="12"
-                          Background="{DynamicResource StudioOverlayBrush}" BorderBrush="{DynamicResource StudioBorderBrush}" BorderThickness="1"
-                          CornerRadius="8" Padding="5">
-                    <StackPanel Orientation="Horizontal" Spacing="2">
-                      <Button Classes="tool" ToolTip.Tip="Record or resume discovery" Click="Record_Click"><Path Classes="icon" Data="{StaticResource Icon.Circle}" Stroke="{DynamicResource StudioErrorBrush}" Fill="{DynamicResource StudioErrorBrush}" Width="13" Height="13" /></Button>
-                      <Button Classes="tool" ToolTip.Tip="Pause capture (current chunk is cancelled; progress is kept)" Click="PauseCapture_Click"><Path Classes="icon" Data="{StaticResource Icon.Pause}" /></Button>
-                      <Button Classes="tool" ToolTip.Tip="Resume capture" Click="ResumeCapture_Click"><Path Classes="icon" Data="{StaticResource Icon.Play}" /></Button>
-                      <Button Classes="tool" ToolTip.Tip="Stop capture" Click="StopCapture_Click"><Path Classes="icon" Data="{StaticResource Icon.Square}" /></Button>
-                      <Border Classes="vdivider" Margin="4,4" />
-                      <Button Classes="tool" ToolTip.Tip="Pause the EMULATOR only. Live recording and the frozen picking frame are unaffected." Click="EmulatorPause_Click"><Path Classes="icon" Data="{StaticResource Icon.CirclePause}" /></Button>
-                      <Button Classes="tool" ToolTip.Tip="Resume the EMULATOR only. Recording continues." Click="EmulatorResume_Click"><Path Classes="icon" Data="{StaticResource Icon.CirclePlay}" /></Button>
-                      <Border Classes="vdivider" Margin="4,4" />
-                      <Button Classes="tool" ToolTip.Tip="Capture one deterministic gameplay frame" Click="CaptureFrame_Click"><Path Classes="icon" Data="{StaticResource Icon.ImagePlus}" /></Button>
-                      <Button Name="SelectObjectButton" Classes="tool" ToolTip.Tip="Select a graphical object in the paused frame" Click="SelectObject_Click"><Path Classes="icon" Data="{StaticResource Icon.SquareDashedMousePointer}" /></Button>
-                      <Button Classes="tool" ToolTip.Tip="Inspect background objects" Click="InspectBackground_Click"><Path Classes="icon" Data="{StaticResource Icon.Layers}" /></Button>
-                      <Button Classes="tool" ToolTip.Tip="Inspect sprite objects" Click="InspectSprite_Click"><Path Classes="icon" Data="{StaticResource Icon.Grid3x3}" /></Button>
-                      <Button Classes="tool" ToolTip.Tip="Add the selected object to the review list" Click="AddDiscovered_Click"><Path Classes="icon" Data="{StaticResource Icon.Plus}" /></Button>
-                    </StackPanel>
-                  </Border>
-                  <Border VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="12" Background="{DynamicResource StudioOverlayBrush}"
-                          CornerRadius="6" Padding="10,6">
-                    <StackPanel Orientation="Horizontal" Spacing="10">
-                      <Path Classes="icon small" Data="{StaticResource Icon.Info}" />
-                      <TextBlock Name="GameplayHintText" Classes="caption" Text="Capture a frame, then use Select object to mark an 8×8-aligned region." />
-                    </StackPanel>
+                  <Border Name="PlayerHost" Background="Black" IsVisible="False">
+                    <Viewbox Stretch="Uniform" Margin="6">
+                      <c:SoftwareRendererView Name="PlayerView" Width="512" Height="480" />
+                    </Viewbox>
                   </Border>
                 </Grid>
               </Border>
+              <Border Grid.Row="1" Classes="panel" Padding="8">
+                <StackPanel Spacing="6">
+                  <WrapPanel HorizontalAlignment="Center">
+                    <Button Name="PlayButton" Content="▶ Play" Click="PlayerPlay_Click" Margin="0,0,6,0" />
+                    <Button Name="RecordButton" Click="Record_Click" Margin="0,0,6,0" ToolTip.Tip="Record" AutomationProperties.Name="Record"><Path Classes="icon" Data="{StaticResource Icon.Circle}" /></Button>
+                    <Button Name="PauseCaptureButton" Click="PauseCapture_Click" IsEnabled="False" Margin="0,0,6,0" ToolTip.Tip="Pause recording" AutomationProperties.Name="Pause recording"><Path Classes="icon" Data="{StaticResource Icon.Pause}" /></Button>
+                    <Button Name="StopCaptureButton" Click="StopCapture_Click" IsEnabled="False" Margin="0,0,16,0" ToolTip.Tip="Stop recording" AutomationProperties.Name="Stop recording"><Path Classes="icon" Data="{StaticResource Icon.Square}" /></Button>
+                    <Button Click="CaptureFrame_Click" Margin="0,0,6,0" ToolTip.Tip="Capture still" AutomationProperties.Name="Capture still"><Path Classes="icon" Data="{StaticResource Icon.Scan}" /></Button>
+                    <Button Name="SelectObjectButton" Click="SelectObject_Click" Margin="0,0,6,0" ToolTip.Tip="Select object" AutomationProperties.Name="Select object"><Path Classes="icon" Data="{StaticResource Icon.MousePointer}" /></Button>
+                    <Button Click="AddDiscovered_Click" Margin="0,0,16,0" ToolTip.Tip="Add to list" AutomationProperties.Name="Add to list"><Path Classes="icon" Data="{StaticResource Icon.Plus}" /></Button>
+                    <CheckBox Name="PlayerHdCheck" Content="Show HD pack" Click="PlayerHd_Click" />
+                  </WrapPanel>
+                  <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="8" HorizontalAlignment="Center">
+                    <Border Name="CaptureStateBadge" Classes="badge"><TextBlock Name="CaptureStateText" Text="IDLE" /></Border>
+                    <TextBlock Grid.Column="1" Name="GameplayHintText" Classes="caption" TextWrapping="Wrap" VerticalAlignment="Center" Text="Press Play to try the game, or Record to collect its graphics while you play." />
+                  </Grid>
+                </StackPanel>
+              </Border>
+            </Grid>
 
               <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <StackPanel Spacing="9">
@@ -646,10 +445,9 @@
                     </StackPanel>
                   </Border>
 
-                  <Expander Header="Discovery options" IsExpanded="True">
+                  <Expander Header="Options and automatic discovery" IsExpanded="False" HorizontalAlignment="Stretch">
                     <StackPanel Spacing="7">
-                      <ComboBox Name="DiscoveryModeBox" SelectedIndex="2" HorizontalAlignment="Stretch">
-                        <ComboBoxItem Content="Live gameplay capture (play in Mesen)" />
+                      <ComboBox Name="DiscoveryModeBox" SelectedIndex="1" HorizontalAlignment="Stretch">
                         <ComboBoxItem Content="Quick scan (incomplete)" />
                         <ComboBoxItem Content="Deep scan" />
                         <ComboBoxItem Content="Replay capture (movie)" />
@@ -684,7 +482,7 @@
                       <Button Name="DiscoverStartButton" Classes="cta" Click="DiscoverStart_Click" HorizontalAlignment="Stretch">
                         <StackPanel Orientation="Horizontal" Spacing="7" HorizontalAlignment="Center">
                           <Path Classes="icon small" Data="{StaticResource Icon.Play}" />
-                          <TextBlock Text="Start / resume discovery" />
+                          <TextBlock Text="Find graphics automatically" />
                         </StackPanel>
                       </Button>
                       <Button Name="DiscoverCancelButton" Click="DiscoverCancel_Click" HorizontalAlignment="Stretch" IsEnabled="False" Content="Cancel current chunk" />
@@ -714,110 +512,59 @@
           </Grid>
 
           <!-- SPRITE LIBRARY -->
-          <Grid Name="SpritesPage" IsVisible="False" RowDefinitions="Auto,*,Auto">
-            <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,10">
-              <StackPanel>
-                <TextBlock Classes="h2" Margin="0,0,0,8" Text="Sprite Library" />
-                <TextBlock Name="SpriteLibrarySubtitle" Classes="caption" Margin="0,6,0,0" Text="Original compositions reconstructed from captured OAM data." />
-              </StackPanel>
-              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
-                <Button Classes="subtle" Click="FilterSpriteShared_Click">
-                  <StackPanel Orientation="Horizontal" Spacing="6">
-                    <Path Classes="icon small" Data="{StaticResource Icon.TriangleAlert}" Stroke="{DynamicResource StudioWarningBrush}" />
-                    <TextBlock Text="Shared conflicts" />
-                  </StackPanel>
-                </Button>
-                <Button Classes="cta" Click="OpenWorkshop_Click">
-                  <StackPanel Orientation="Horizontal" Spacing="6">
-                    <Path Classes="icon small" Data="{StaticResource Icon.WandSparkles}" />
-                    <TextBlock Text="Edit selected" />
-                  </StackPanel>
-                </Button>
-              </StackPanel>
-            </Grid>
-            <Border Grid.Row="1" Classes="panel" Padding="8">
-              <ListBox Name="SpriteGalleryList" Classes="assetList" SelectionChanged="SpriteGallery_SelectionChanged" DoubleTapped="AssetList_DoubleTapped">
-                <ListBox.ItemsPanel>
-                  <ItemsPanelTemplate>
-                    <WrapPanel />
-                  </ItemsPanelTemplate>
-                </ListBox.ItemsPanel>
-                <ListBox.ItemTemplate>
-                  <DataTemplate>
-                    <Border Classes="assetCard" Margin="4" Padding="7" Width="150">
-                      <StackPanel Spacing="6">
-                        <Border Height="112" Background="{DynamicResource StudioCanvasBrush}" CornerRadius="5" ClipToBounds="True">
-                          <Grid>
-                            <Image Source="{Binding Thumbnail}" Stretch="Uniform" Margin="4" />
-                            <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="4" Width="23" Height="23" CornerRadius="12" Background="{DynamicResource StudioOverlayBrush}" ToolTip.Tip="{Binding StatusTip}">
-                              <Path Data="{Binding StatusGeometry}" Stroke="{Binding StatusBrush}" Width="13" Height="13" StrokeThickness="1.8" Fill="Transparent" StrokeLineCap="Round" StrokeJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                            </Border>
-                          </Grid>
-                        </Border>
-                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" MaxLines="1" />
-                        <TextBlock Text="{Binding Detail}" Classes="caption" FontSize="10" MaxLines="1" />
-                      </StackPanel>
-                    </Border>
-                  </DataTemplate>
-                </ListBox.ItemTemplate>
-              </ListBox>
-            </Border>
-            <Border Grid.Row="2" Classes="card" Padding="10" Margin="0,9,0,0">
-              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
-                <Path Classes="icon" Data="{StaticResource Icon.Info}" Stroke="{DynamicResource StudioInfoBrush}" />
-                <TextBlock Grid.Column="1" Classes="caption" TextWrapping="Wrap"
-                           Text="The sprite library shows captured compositions, not a claim of a complete bestiary. Unclassified and partial objects remain visible so their tiles can still be replaced." />
-                <Button Grid.Column="2" Classes="subtle" Click="OpenWorkshop_Click" Content="Open selected" />
-              </Grid>
-            </Border>
-          </Grid>
 
           <!-- BACKGROUNDS -->
-          <Grid Name="BackgroundsPage" IsVisible="False" RowDefinitions="Auto,*">
-            <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,10">
-              <StackPanel>
-                <TextBlock Classes="h2" Margin="0,0,0,8" Text="Background Workshop" />
-                <TextBlock Name="BackgroundsSubtitle" Classes="caption" Margin="0,6,0,0" Text="Original 16×16 blocks and 8×8 tiles, reconstructed from NES memory." />
-              </StackPanel>
-              <Button Grid.Column="1" Classes="cta" Click="OpenBackground_Click">
-                <StackPanel Orientation="Horizontal" Spacing="6">
-                  <Path Classes="icon small" Data="{StaticResource Icon.WandSparkles}" />
-                  <TextBlock Text="Edit selected background" />
-                </StackPanel>
-              </Button>
-            </Grid>
-            <Grid Grid.Row="1" ColumnDefinitions="340,10,*">
-              <Border Classes="panel" Padding="8">
-                <Grid RowDefinitions="Auto,*">
-                  <TextBlock Classes="section" Text="BACKGROUND OBJECTS" Margin="6,4,6,8" />
-                  <ListBox Grid.Row="1" Name="BackgroundList" Classes="assetList" SelectionChanged="BackgroundList_SelectionChanged" DoubleTapped="AssetList_DoubleTapped" ItemTemplate="{StaticResource AssetListTemplate}" />
-                </Grid>
-              </Border>
-              <Grid Grid.Column="2" RowDefinitions="*,Auto">
-                <Border Classes="panel" Padding="8">
-                  <Grid RowDefinitions="Auto,*">
-                    <Grid ColumnDefinitions="*,Auto" Margin="4,2,4,8">
-                      <TextBlock Classes="section" Text="ORIGINAL BACKGROUND" />
-                      <Border Grid.Column="1" Classes="badge"><TextBlock Text="NES GEOMETRY" /></Border>
-                    </Grid>
-                    <Border Grid.Row="1" Background="{DynamicResource StudioCanvasBrush}" CornerRadius="6" ClipToBounds="True">
-                      <Grid>
-                        <Image Name="BackgroundPreview" Stretch="Uniform" StretchDirection="Both" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" RenderOptions.BitmapInterpolationMode="None" Margin="14" />
-                        <Border VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="12" Background="{DynamicResource StudioOverlayBrush}" CornerRadius="5" Padding="8,5">
-                          <TextBlock Name="BackgroundGridLabel" Classes="mono" FontSize="10" Text="8×8 tile grid" />
-                        </Border>
-                      </Grid>
-                    </Border>
-                  </Grid>
-                </Border>
-                <Border Grid.Row="1" Classes="card" Padding="12" Margin="0,9,0,0">
-                  <StackPanel Spacing="4">
-                    <TextBlock Name="BackgroundInfoText" TextWrapping="Wrap" />
-                    <TextBlock Classes="caption" Text="Background replacements are segmented into the same original cells. NES priority and nametable behaviour remain untouched." TextWrapping="Wrap" />
-                  </StackPanel>
-                </Border>
+
+          <!-- BEFORE / AFTER -->
+          <Grid Name="GalleryPage" IsVisible="False" RowDefinitions="Auto,*,Auto" RowSpacing="10">
+            <StackPanel Spacing="8">
+              <Grid HorizontalAlignment="Center" Width="520">
+                <TextBox Name="PoseSearchBox" Classes="search" PlaceholderText="Search poses by name, stage or ID…" AutomationProperties.Name="Search poses" TextChanged="PoseSearch_Changed" />
+                <Path Classes="icon" Data="{StaticResource Icon.Search}" HorizontalAlignment="Left" Margin="14,0,0,0" IsHitTestVisible="False" />
               </Grid>
-            </Grid>
+              <WrapPanel HorizontalAlignment="Center">
+                <CheckBox Name="GalleryGroupCheck" Content="Group identical poses" IsChecked="True" Click="GalleryFilter_Click" Margin="0,0,18,0" />
+                <CheckBox Name="GalleryBackgroundsCheck" Content="Include backgrounds" Click="GalleryFilter_Click" Margin="0,0,18,0" />
+                <CheckBox Name="GalleryEditedCheck" Content="Only replaced" Click="GalleryFilter_Click" Margin="0,0,18,0" />
+                <TextBlock Name="GalleryCountText" Classes="caption" VerticalAlignment="Center" />
+              </WrapPanel>
+            </StackPanel>
+            <ListBox Grid.Row="1" Name="GalleryList" Classes="assetList" SelectionChanged="Gallery_SelectionChanged" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+              <ListBox.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <WrapPanel HorizontalAlignment="Center" />
+                </ItemsPanelTemplate>
+              </ListBox.ItemsPanel>
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <Border Classes="assetCard" Margin="5" Padding="8" Width="196" ToolTip.Tip="{Binding Name}">
+                    <StackPanel Spacing="7">
+                      <Border Height="150" Background="{DynamicResource StudioCanvasBrush}" CornerRadius="6" ClipToBounds="True">
+                        <Grid>
+                          <UniformGrid Rows="1">
+                            <Image Source="{Binding Thumbnail}" Stretch="Uniform" Margin="10" RenderOptions.BitmapInterpolationMode="None" />
+                            <Image Source="{Binding ReplacementThumbnail}" Stretch="Uniform" Margin="10" IsVisible="{Binding HasReplacement}" />
+                          </UniformGrid>
+                          <Border Classes="badge" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="5" IsVisible="{Binding HasVariants}" ToolTip.Tip="Identical poses grouped here">
+                            <TextBlock Text="{Binding VariantLabel}" />
+                          </Border>
+                          <Border Classes="badge success" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="5" IsVisible="{Binding HasReplacement}">
+                            <TextBlock Text="HD" />
+                          </Border>
+                        </Grid>
+                      </Border>
+                      <TextBlock Text="{Binding Name}" Classes="caption" MaxLines="2" TextWrapping="Wrap" TextAlignment="Center" Height="32" />
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <Button Grid.Row="2" Name="GalleryMoreButton" Click="GalleryMore_Click" HorizontalAlignment="Center">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <Path Classes="icon small" Data="{StaticResource Icon.ChevronDown}" />
+                <TextBlock Text="Show more" />
+              </StackPanel>
+            </Button>
           </Grid>
 
           <!-- ANIMATIONS -->
@@ -825,15 +572,6 @@
             <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,9">
               <StackPanel>
                 <TextBlock Classes="h2" Margin="0,0,0,8" Text="Animation Timeline" />
-                <TextBlock Name="AnimationSubtitle" Classes="caption" Margin="0,6,0,0" Text="Captured frame sequences. Timing and frame order come from the game and are never edited." />
-              </StackPanel>
-              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
-                <Button Classes="subtle" Click="OpenAnimation_Click">
-                  <StackPanel Orientation="Horizontal" Spacing="6">
-                    <Path Classes="icon small" Data="{StaticResource Icon.WandSparkles}" />
-                    <TextBlock Text="Edit current frame" />
-                  </StackPanel>
-                </Button>
               </StackPanel>
             </Grid>
 
@@ -885,19 +623,8 @@
               <Grid RowDefinitions="Auto,Auto" RowSpacing="6">
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                   <TextBlock Classes="section" Text="FRAME TIMELINE" VerticalAlignment="Center" />
-                  <TextBlock Grid.Column="1" Classes="caption" VerticalAlignment="Center"
-                             Text="The live filmstrip is in the Timeline panel below. Frame order and timing are never edited." />
                 </Grid>
                 <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="7">
-                  <Button Classes="subtle" Click="PreviousFrame_Click">
-                    <StackPanel Orientation="Horizontal" Spacing="6"><Path Classes="icon small" Data="{StaticResource Icon.SkipBack}" /><TextBlock Text="Previous" /></StackPanel>
-                  </Button>
-                  <Button Classes="subtle" Click="PlayAnimation_Click">
-                    <StackPanel Orientation="Horizontal" Spacing="6"><Path Classes="icon small" Data="{StaticResource Icon.Play}" /><TextBlock Text="Play / pause" /></StackPanel>
-                  </Button>
-                  <Button Classes="subtle" Click="NextFrame_Click">
-                    <StackPanel Orientation="Horizontal" Spacing="6"><Path Classes="icon small" Data="{StaticResource Icon.SkipForward}" /><TextBlock Text="Next" /></StackPanel>
-                  </Button>
                   <Button Classes="subtle" Click="SlicePanelToggle_Click">
                     <Button.Flyout>
                       <Flyout Placement="Top">
@@ -946,12 +673,10 @@
 
           <!-- ARTWORK -->
           <Grid Name="ArtworkPage" IsVisible="False" RowDefinitions="Auto,Auto,*,Auto">
-            <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,8">
-              <StackPanel>
-                <TextBlock Name="WorkshopTitleText" Classes="h2" Margin="0,0,0,8" Text="Artwork Workshop" />
-                <TextBlock Name="WorkshopSubtitleText" Classes="caption" Margin="0,6,0,0" Text="Select an asset from the library to begin." />
-              </StackPanel>
-              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
+            <WrapPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,8">
+                <Button Name="UndoButton" Classes="tool" Click="Undo_Click" ToolTip.Tip="Undo (Ctrl+Z)"><Path Classes="icon" Data="{StaticResource Icon.Undo2}" /></Button>
+                <Button Name="RedoButton" Classes="tool" Click="Redo_Click" ToolTip.Tip="Redo (Ctrl+Y)"><Path Classes="icon" Data="{StaticResource Icon.Redo2}" /></Button>
+                <Border Classes="vdivider" Margin="4,4" />
                 <Button Classes="tool" Click="SelectTool_Click" ToolTip.Tip="Select and position artwork"><Path Classes="icon" Data="{StaticResource Icon.MousePointer}" /></Button>
                 <Button Classes="tool" Click="MoveTool_Click" ToolTip.Tip="Move artwork"><Path Classes="icon" Data="{StaticResource Icon.Move}" /></Button>
                 <Button Classes="tool" Click="ResizeTool_Click" ToolTip.Tip="Resize artwork handles"><Path Classes="icon" Data="{StaticResource Icon.Scaling}" /></Button>
@@ -965,29 +690,24 @@
                 <Button Classes="tool" Click="FitView_Click" ToolTip.Tip="Fit to view"><Path Classes="icon" Data="{StaticResource Icon.Maximize}" /></Button>
                 <Button Name="GridToggleButton" Classes="tool active" Click="GridToggle_Click" ToolTip.Tip="Toggle NES tile grid"><Path Classes="icon" Data="{StaticResource Icon.Grid2x2}" /></Button>
                 <Border Classes="vdivider" Margin="4,4" />
-                <Button Classes="tool" Click="Undo_Click" ToolTip.Tip="Undo"><Path Classes="icon" Data="{StaticResource Icon.Undo2}" /></Button>
-                <Button Classes="tool" Click="Redo_Click" ToolTip.Tip="Redo"><Path Classes="icon" Data="{StaticResource Icon.Redo2}" /></Button>
                 <Button Classes="tool" Click="ResetTransform_Click" ToolTip.Tip="Reset transformation"><Path Classes="icon" Data="{StaticResource Icon.RotateCcw}" /></Button>
-              </StackPanel>
-            </Grid>
+              </WrapPanel>
 
             <Border Grid.Row="1" Classes="panel" Padding="9" Margin="0,0,0,8">
-              <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
-                <Path Classes="icon small" Data="{StaticResource Icon.ImagePlus}" />
-                <TextBox Grid.Column="1" Name="SourcePathBox" PlaceholderText="Drop artwork here or browse: PNG, JPEG, WebP..." />
-                <Button Grid.Column="2" Click="Browse_Click">
-                  <StackPanel Orientation="Horizontal" Spacing="6">
-                    <Path Classes="icon small" Data="{StaticResource Icon.Upload}" />
-                    <TextBlock Text="Import artwork" />
-                  </StackPanel>
-                </Button>
-                <Button Grid.Column="3" Classes="cta" Click="Apply_Click">
-                  <StackPanel Orientation="Horizontal" Spacing="6">
-                    <Path Classes="icon small" Data="{StaticResource Icon.CircleCheck}" />
-                    <TextBlock Text="Approve &amp; Apply" />
-                  </StackPanel>
-                </Button>
-              </Grid>
+              <StackPanel Spacing="8">
+                <WrapPanel HorizontalAlignment="Center">
+                  <Button Classes="cta iconText" Click="Browse_Click" Margin="4,0" ToolTip.Tip="Import artwork" AutomationProperties.Name="Import artwork">
+                    <StackPanel Orientation="Horizontal" Spacing="7"><Path Classes="icon" Data="{StaticResource Icon.Upload}" /><TextBlock Classes="onAccent" Text="Import art" /></StackPanel>
+                  </Button>
+                  <Button Classes="iconText" Click="EditPixels_Click" Margin="4,0" ToolTip.Tip="Edit pixels" AutomationProperties.Name="Edit pixels">
+                    <StackPanel Orientation="Horizontal" Spacing="7"><Path Classes="icon" Data="{StaticResource Icon.Pencil}" /><TextBlock Text="Paint" /></StackPanel>
+                  </Button>
+                  <Button Classes="iconText" Click="ReconstructPose_Click" Margin="4,0" ToolTip.Tip="Open pose in reconstruction workshop" AutomationProperties.Name="Open pose in reconstruction workshop">
+                    <StackPanel Orientation="Horizontal" Spacing="7"><Path Classes="icon" Data="{StaticResource Icon.Pickaxe}" /><TextBlock Text="Workshop" /></StackPanel>
+                  </Button>
+                </WrapPanel>
+                <TextBox Name="SourcePathBox" PlaceholderText="Drop artwork here or browse: PNG, JPEG, WebP..." />
+              </StackPanel>
             </Border>
 
             <Grid Grid.Row="2" ColumnDefinitions="*,8,*">
@@ -1011,65 +731,31 @@
               </Border>
             </Grid>
 
-            <Border Grid.Row="3" Classes="card" Padding="10" Margin="0,8,0,0">
-              <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="10">
-                <Button Classes="subtle" Click="Preview_Click">
-                  <StackPanel Orientation="Horizontal" Spacing="6">
-                    <Path Classes="icon small" Data="{StaticResource Icon.Eye}" />
-                    <TextBlock Text="Preview" />
-                  </StackPanel>
-                </Button>
-                <TextBlock Grid.Column="1" Name="WorkshopStatusText" Classes="caption" VerticalAlignment="Center" Text="Adjust position, scale, anchor and crop. The NES geometry never changes." TextWrapping="Wrap" />
-                <CheckBox Grid.Column="2" Name="ShowGridCheck" Content="Tile grid" IsChecked="True" Click="ShowGrid_Click" />
-                <CheckBox Grid.Column="3" Name="ShowCheckerCheck" Content="Transparency" IsChecked="True" Click="ShowChecker_Click" />
-                <Button Grid.Column="4" Click="SaveDraft_Click" Content="Save draft" />
-              </Grid>
-            </Border>
+            <TextBlock Grid.Row="3" Name="WorkshopStatusText" Classes="caption" Margin="4,6,0,0" TextWrapping="Wrap" />
           </Grid>
 
           <!-- PREVIEW -->
-          <Grid Name="PreviewPage" IsVisible="False" RowDefinitions="Auto,Auto,*">
-            <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,10">
-              <StackPanel>
-                <TextBlock Classes="h2" Margin="0,0,0,8" Text="Game Preview" />
-                <TextBlock Classes="caption" Text="The real Mesen renderer compares the original and HD build with deterministic input." />
-              </StackPanel>
-              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
-                <Button Click="PreviewBuildInstall_Click">
-                  <StackPanel Orientation="Horizontal" Spacing="6">
-                    <Path Classes="icon small" Data="{StaticResource Icon.Package}" />
-                    <TextBlock Text="Build &amp; install" />
-                  </StackPanel>
-                </Button>
-                <Button Classes="cta" Click="PreviewLaunch_Click">
-                  <StackPanel Orientation="Horizontal" Spacing="6">
-                    <Path Classes="icon small" Data="{StaticResource Icon.Gamepad2}" />
-                    <TextBlock Text="Play in Mesen" />
-                  </StackPanel>
-                </Button>
-              </StackPanel>
-            </Grid>
 
-            <Border Grid.Row="1" Classes="card" Padding="10" Margin="0,0,0,9">
-              <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
-                <Button Classes="subtle" Click="Verify_Click">
-                  <StackPanel Orientation="Horizontal" Spacing="6">
-                    <Path Classes="icon small" Data="{StaticResource Icon.ShieldCheck}" />
-                    <TextBlock Text="Verify original vs HD" />
-                  </StackPanel>
-                </Button>
-                <TextBlock Grid.Column="1" Name="PreviewStatusText" Classes="caption" Text="Build and install the pack before launching." VerticalAlignment="Center" TextWrapping="Wrap" />
-                <Button Grid.Column="2" Classes="subtle" Click="OpenPackFolder_Click">
-                  <StackPanel Orientation="Horizontal" Spacing="6">
-                    <Path Classes="icon small" Data="{StaticResource Icon.FolderOpen}" />
-                    <TextBlock Text="Open pack folder" />
-                  </StackPanel>
-                </Button>
-                <Border Grid.Column="3" Classes="badge success" IsVisible="True"><TextBlock Text="ORIGINAL STATE PRESERVED" /></Border>
-              </Grid>
-            </Border>
-
-            <Grid Grid.Row="2" ColumnDefinitions="*,10,*" RowDefinitions="*,Auto">
+          <!-- EXPORT -->
+          <Grid Name="ExportPage" IsVisible="False">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+              <StackPanel Spacing="12" Margin="0,0,4,14" MaxWidth="1180">
+                <Border Classes="panel" Padding="12">
+                  <StackPanel Spacing="8">
+                    <TextBlock Classes="section" Text="CHECK IN THE GAME" HorizontalAlignment="Center" />
+                    <WrapPanel HorizontalAlignment="Center">
+                      <Button Classes="cta iconText" Click="Compile_Click" Margin="4,0,4,6" AutomationProperties.Name="Build HD pack">
+                        <StackPanel Orientation="Horizontal" Spacing="7"><Path Classes="icon" Data="{StaticResource Icon.Package}" /><TextBlock Classes="onAccent" Text="Build HD pack" /></StackPanel>
+                      </Button>
+                      <Button Classes="iconText" Click="Verify_Click" Margin="4,0,4,6" AutomationProperties.Name="Check base pack in stock Mesen">
+                        <StackPanel Orientation="Horizontal" Spacing="7"><Path Classes="icon" Data="{StaticResource Icon.ShieldCheck}" /><TextBlock Text="Check base pack in stock Mesen" /></StackPanel>
+                      </Button>
+                      <Button Classes="iconText" Click="PreviewBuildInstall_Click" Margin="4,0,4,6" AutomationProperties.Name="Play with HD pack">
+                        <StackPanel Orientation="Horizontal" Spacing="7"><Path Classes="icon" Data="{StaticResource Icon.Play}" /><TextBlock Text="Play with HD pack" /></StackPanel>
+                      </Button>
+                    </WrapPanel>
+                    <TextBlock Name="PreviewStatusText" Classes="caption" HorizontalAlignment="Center" Text="Build the pack, then check it." TextWrapping="Wrap" />
+                    <Grid ColumnDefinitions="*,10,*" RowDefinitions="320,Auto">
               <Border Classes="panel" Padding="8">
                 <Grid RowDefinitions="Auto,*">
                   <Grid ColumnDefinitions="*,Auto" Margin="4,2,4,8">
@@ -1085,7 +771,7 @@
                 <Grid RowDefinitions="Auto,*">
                   <Grid ColumnDefinitions="*,Auto" Margin="4,2,4,8">
                     <TextBlock Classes="section" Text="HD RENDER" />
-                    <Border Grid.Column="1" Classes="badge success"><TextBlock Text="HD PACK ACTIVE" /></Border>
+                    <Border Grid.Column="1" Classes="badge"><TextBlock Text="WITH PACK" /></Border>
                   </Grid>
                   <Border Grid.Row="1" Background="{DynamicResource StudioCanvasBrush}" CornerRadius="6" ClipToBounds="True">
                     <Viewbox Width="560" Height="420" Stretch="Uniform" StretchDirection="Both" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="10"><Image Name="VerifyHdImage" Stretch="None" RenderOptions.BitmapInterpolationMode="None" /></Viewbox>
@@ -1094,146 +780,41 @@
               </Border>
               <TextBlock Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" Name="VerifySummaryText" Classes="caption" VerticalAlignment="Bottom" Margin="8" TextWrapping="Wrap" />
             </Grid>
-          </Grid>
-
-          <!-- EXPORT -->
-          <Grid Name="ExportPage" IsVisible="False" RowDefinitions="Auto,*">
-            <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,10">
-              <StackPanel>
-                <TextBlock Classes="h2" Margin="0,0,0,8" Text="Export HD Pack" />
-                <TextBlock Classes="caption" Text="A validated, distributable standard Mesen pack. The original ROM is never included." />
-              </StackPanel>
-              <Border Grid.Column="1" Classes="badge success" VerticalAlignment="Center"><TextBlock Text="STANDARD MESEN FORMAT" /></Border>
-            </Grid>
-
-            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-              <StackPanel Spacing="12" Margin="0,0,4,14">
-                <Border Classes="panel" Padding="16">
-                  <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="10">
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                      <StackPanel>
-                        <TextBlock Classes="section" Text="DESTINATION FOLDER" />
-                        <TextBlock Name="ExportDestinationText" Classes="mono" FontSize="13" Margin="0,4,0,0" TextWrapping="Wrap" />
-                        <TextBlock Name="ExportDestinationHint" Classes="caption" Margin="0,3,0,0" Text="Default: Documents\RetroArcDo HD Studio\Exports" />
-                      </StackPanel>
-                      <Button Grid.Column="1" Classes="cta" Click="BrowseExportRoot_Click">
-                        <StackPanel Orientation="Horizontal" Spacing="7">
-                          <Path Classes="icon small" Data="{StaticResource Icon.FolderOpen}" />
-                          <TextBlock Text="Choose Destination" />
-                        </StackPanel>
-                      </Button>
-                    </Grid>
-                    <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                  </StackPanel>
+                </Border>
+                <Border Classes="panel" Padding="12">
+                  <StackPanel Spacing="8">
+                    <TextBlock Classes="section" Text="EXPORT" HorizontalAlignment="Center" />
+                    <TextBlock Name="ExportDestinationText" Classes="mono" TextWrapping="Wrap" />
+                    <TextBlock Name="ExportDestinationHint" Classes="caption" />
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
                       <TextBlock Text="Pack name" VerticalAlignment="Center" Classes="caption" />
                       <TextBox Grid.Column="1" Name="ExportNameBox" TextChanged="ExportPath_TextChanged" />
                       <Button Grid.Column="2" Click="UseRomName_Click" Content="Use game name" />
                     </Grid>
-                    <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
-                      <TextBlock Text="Root folder" VerticalAlignment="Center" Classes="caption" />
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                      <TextBlock Text="Folder" VerticalAlignment="Center" Classes="caption" />
                       <TextBox Grid.Column="1" Name="ExportRootBox" TextChanged="ExportPath_TextChanged" IsReadOnly="True" />
-                      <Button Grid.Column="2" Click="BrowseExportRoot_Click" Content="Browse..." />
+                      <Button Grid.Column="2" Click="BrowseExportRoot_Click" Content="Browse…" />
                     </Grid>
-                  </Grid>
-                </Border>
-
-                <Border Classes="panel" Padding="14">
-                  <StackPanel Spacing="9">
-                    <TextBlock Classes="section" Text="EXPORT OPTIONS" />
                     <WrapPanel>
-                      <CheckBox Name="ExportMinimalCheck" Content="Minimal pack (authored replacements only)" Margin="0,0,20,6" />
-                      <CheckBox Name="ExportInstallCheck" Content="Install into Mesen HD Packs" IsChecked="True" Margin="0,0,20,6" />
-                      <CheckBox Name="ExportOverwriteCheck" Content="Allow replacing an existing destination" Margin="0,0,20,6" />
-                      <CheckBox Name="ExportBackupCheck" Content="Keep previous pack as backup" IsChecked="True" Margin="0,0,20,6" />
+                      <CheckBox Name="ExportMinimalCheck" Content="Only my replacements" Margin="0,0,20,6" />
+                      <CheckBox Name="ExportInstallCheck" Content="Also install into Mesen" IsChecked="True" Margin="0,0,20,6" />
+                      <CheckBox Name="ExportOverwriteCheck" Content="Replace existing destination" Margin="0,0,20,6" />
+                      <CheckBox Name="ExportBackupCheck" Content="Keep a backup" IsChecked="True" Margin="0,0,20,6" />
+                      <CheckBox Name="ExportFailedGateCheck" Content="Export although the stock check failed" IsVisible="False" Margin="0,0,20,6" />
                     </WrapPanel>
-                    <WrapPanel>
-                      <Button Name="ExportRunButton" Classes="cta" Click="ExportRun_Click" Margin="0,0,7,6" Padding="15,8">
-                        <StackPanel Orientation="Horizontal" Spacing="7">
-                          <Path Classes="icon small" Data="{StaticResource Icon.Upload}" />
-                          <TextBlock Text="Export HD Pack" FontWeight="SemiBold" />
-                        </StackPanel>
-                      </Button>
-                      <Button Click="ExportSaveAs_Click" Margin="0,0,7,6">
-                        <StackPanel Orientation="Horizontal" Spacing="6">
-                          <Path Classes="icon small" Data="{StaticResource Icon.Save}" />
-                          <TextBlock Text="Save HD Pack As..." />
-                        </StackPanel>
-                      </Button>
-                      <Button Click="ExportZip_Click" Margin="0,0,7,6">
-                        <StackPanel Orientation="Horizontal" Spacing="6">
-                          <Path Classes="icon small" Data="{StaticResource Icon.FileArchive}" />
-                          <TextBlock Text="Export ZIP" />
-                        </StackPanel>
-                      </Button>
-                      <Button Name="ExportOpenButton" Click="ExportOpen_Click" Margin="0,0,7,6">
-                        <StackPanel Orientation="Horizontal" Spacing="6">
-                          <Path Classes="icon small" Data="{StaticResource Icon.FolderOpen}" />
-                          <TextBlock Text="Open Destination" />
-                        </StackPanel>
-                      </Button>
-                      <Button Click="ExportCopy_Click" Margin="0,0,7,6">
-                        <StackPanel Orientation="Horizontal" Spacing="6">
-                          <Path Classes="icon small" Data="{StaticResource Icon.Copy}" />
-                          <TextBlock Text="Copy Path" />
-                        </StackPanel>
-                      </Button>
-                      <Button Click="ExportInstall_Click" Margin="0,0,7,6">
-                        <StackPanel Orientation="Horizontal" Spacing="6">
-                          <Path Classes="icon small" Data="{StaticResource Icon.Package}" />
-                          <TextBlock Text="Install into Mesen" />
-                        </StackPanel>
-                      </Button>
-                      <Button Click="PreviewLaunch_Click" Margin="0,0,7,6">
-                        <StackPanel Orientation="Horizontal" Spacing="6">
-                          <Path Classes="icon small" Data="{StaticResource Icon.Gamepad2}" />
-                          <TextBlock Text="Play in Mesen" />
-                        </StackPanel>
-                      </Button>
+                    <WrapPanel HorizontalAlignment="Center">
+                      <Button Name="ExportRunButton" Classes="cta" Content="Export folder" Click="ExportRun_Click" Margin="0,0,7,6" />
+                      <Button Content="Export ZIP" Click="ExportZip_Click" Margin="0,0,7,6" />
+                      <Button Content="Save as…" Click="ExportSaveAs_Click" Margin="0,0,7,6" />
+                      <Button Content="Install only" Click="ExportInstall_Click" Margin="0,0,7,6" />
+                      <Button Name="ExportOpenButton" Content="Open destination" Click="ExportOpen_Click" Margin="0,0,7,6" />
+                      <Button Content="Copy path" Click="ExportCopy_Click" Margin="0,0,7,6" />
                     </WrapPanel>
                     <TextBlock Name="ExportResultText" TextWrapping="Wrap" FontSize="11.5" />
                   </StackPanel>
                 </Border>
-
-                <Grid ColumnDefinitions="*,10,*">
-                  <Border Classes="panel" Padding="14">
-                    <StackPanel Spacing="10">
-                      <TextBlock Classes="section" Text="EXPORT PREVIEW" />
-                      <Grid ColumnDefinitions="120,*" ColumnSpacing="12">
-                        <Border Width="120" Height="96" Classes="card" Padding="8">
-                          <Path Data="{StaticResource Icon.Package}" Classes="icon large" Stroke="{DynamicResource StudioAccentBrush}" Width="46" Height="46" />
-                        </Border>
-                        <StackPanel Grid.Column="1" Spacing="4">
-                          <TextBlock Name="ExportSummaryPackName" Classes="h3" Text="No pack selected" />
-                          <TextBlock Name="ExportSummaryApproved" Classes="caption" Text="0 approved replacements" />
-                          <TextBlock Name="ExportSummaryScale" Classes="caption" Text="Output scale: 4×" />
-                          <TextBlock Name="ExportSummaryValidation" Classes="caption" Text="Validation: not run" />
-                        </StackPanel>
-                      </Grid>
-                      <Border Classes="divider" />
-                      <StackPanel Spacing="3">
-                        <TextBlock Text="Files" Classes="caption" />
-                        <TextBlock Name="ExportSummaryFiles" Classes="mono" Text="—" />
-                        <TextBlock Text="Generated destination" Classes="caption" Margin="0,6,0,0" />
-                        <TextBlock Name="ExportSummaryDestination" Classes="mono" FontSize="10.5" Text="—" TextWrapping="Wrap" />
-                      </StackPanel>
-                      <Border Background="#18E9B44C" BorderBrush="{DynamicResource StudioWarningBrush}" BorderThickness="1" CornerRadius="6" Padding="10">
-                        <TextBlock Classes="caption" TextWrapping="Wrap" Text="The exporter stages the pack, validates supported ROM, scale, every PNG and the absence of ROM files, then swaps the destination atomically. The original game file is never copied." />
-                      </Border>
-                    </StackPanel>
-                  </Border>
-                  <Border Grid.Column="2" Classes="panel" Padding="14">
-                    <StackPanel Spacing="8">
-                      <TextBlock Classes="section" Text="CURRENT PROJECT" />
-                      <TextBlock Text="Project folder" Classes="caption" />
-                      <TextBlock Name="ExportProjectFolderText" Classes="mono" FontSize="10.5" TextWrapping="Wrap" />
-                      <TextBlock Text="Preview / build pack" Classes="caption" Margin="0,6,0,0" />
-                      <TextBlock Name="ExportCurrentPackText" Classes="mono" FontSize="10.5" TextWrapping="Wrap" />
-                      <Border Classes="divider" Margin="0,4" />
-                      <TextBlock Text="Default location preserved" Classes="caption" />
-                      <TextBlock Classes="mono" FontSize="10.5" Text="Documents\RetroArcDo HD Studio\Exports" TextWrapping="Wrap" />
-                      <TextBlock Text="The last selected destination is remembered for the next export." Classes="caption" TextWrapping="Wrap" Margin="0,6,0,0" />
-                    </StackPanel>
-                  </Border>
-                </Grid>
               </StackPanel>
             </ScrollViewer>
           </Grid>
@@ -1250,15 +831,8 @@
                   <Border Classes="panel" Padding="14">
                     <StackPanel Spacing="9">
                       <TextBlock Classes="section" Text="APPEARANCE" />
-                      <Grid ColumnDefinitions="120,*" ColumnSpacing="8">
-                        <TextBlock Text="Theme" VerticalAlignment="Center" />
-                        <ComboBox Grid.Column="1" Name="ThemeBox" SelectedIndex="0" SelectionChanged="Theme_SelectionChanged">
-                          <ComboBoxItem Content="Dark" />
-                        </ComboBox>
-                      </Grid>
                       <CheckBox Name="DefaultGridCheck" Content="Show NES tile grid by default" IsChecked="True" Click="DefaultGrid_Click" />
                       <CheckBox Name="DefaultCheckerCheck" Content="Show transparency checkerboard" IsChecked="True" Click="DefaultChecker_Click" />
-                      <TextBlock Classes="caption" Text="Dark is the validated v0.9 appearance. The palette is centralized for a future light variant." TextWrapping="Wrap" />
                     </StackPanel>
                   </Border>
                   <Border Grid.Column="2" Classes="panel" Padding="14">
@@ -1270,12 +844,6 @@
                       </Grid>
                       <TextBlock Name="ProjectPathText" Classes="mono" FontSize="10.5" TextWrapping="Wrap" />
                       <WrapPanel>
-                        <Button Name="SaveProjectButton" Click="SaveProject_Click" Margin="0,0,6,5">
-                          <StackPanel Orientation="Horizontal" Spacing="5"><Path Classes="icon small" Data="{StaticResource Icon.Save}" /><TextBlock Text="Save project" /></StackPanel>
-                        </Button>
-                        <Button Name="ReloadProjectButton" Click="ReloadProject_Click" Margin="0,0,6,5">
-                          <StackPanel Orientation="Horizontal" Spacing="5"><Path Classes="icon small" Data="{StaticResource Icon.RefreshCw}" /><TextBlock Text="Reload" /></StackPanel>
-                        </Button>
                         <Button Name="RebuildBaseButton" Click="RebuildBase_Click" Margin="0,0,6,5" Content="Re-snapshot base" />
                       </WrapPanel>
                       <TextBlock Name="BaseStatusText" Classes="caption" TextWrapping="Wrap" />
@@ -1294,35 +862,13 @@
                       <Button Name="CaptureButton" Click="Capture_Click" Margin="0,14,7,6">
                         <StackPanel Orientation="Horizontal" Spacing="6"><Path Classes="icon small" Data="{StaticResource Icon.Scan}" /><TextBlock Text="Run headless capture" /></StackPanel>
                       </Button>
-                      <Button Name="CompileButton" Click="Compile_Click" Margin="0,14,7,6">
-                        <StackPanel Orientation="Horizontal" Spacing="6"><Path Classes="icon small" Data="{StaticResource Icon.Package}" /><TextBlock Text="Build standard pack" /></StackPanel>
-                      </Button>
-                      <Button Name="ValidateButton" Click="Validate_Click" Margin="0,14,7,6">
-                        <StackPanel Orientation="Horizontal" Spacing="6"><Path Classes="icon small" Data="{StaticResource Icon.CircleCheck}" /><TextBlock Text="Validate project" /></StackPanel>
-                      </Button>
-                      <Button Name="OpenPackFolderButton" Click="OpenPackFolder_Click" Margin="0,14,7,6">
-                        <StackPanel Orientation="Horizontal" Spacing="6"><Path Classes="icon small" Data="{StaticResource Icon.FolderOpen}" /><TextBlock Text="Open pack folder" /></StackPanel>
-                      </Button>
                     </WrapPanel>
                     <ProgressBar Name="BuildProgress" Height="6" Minimum="0" Maximum="100" Value="0" />
                     <TextBlock Name="ProjectSummaryText" Classes="caption" TextWrapping="Wrap" />
                     <TextBlock Name="ValidationText" Classes="caption" TextWrapping="Wrap" />
-                    <TextBlock Name="ProjectVersionText" Classes="dim" FontSize="10.5" Text="RetroArcDo HD Studio v0.9 Alpha - Original NES geometry preserved." />
                   </StackPanel>
                 </Border>
 
-                <Border Classes="panel" Padding="14">
-                  <StackPanel Spacing="6">
-                    <TextBlock Classes="section" Text="HELP AND ABOUT" />
-                    <TextBlock Classes="caption" TextWrapping="Wrap"
-                               Text="RetroArcDo HD Studio is a graphical remastering environment built on the Mesen emulator. It writes standard Mesen HD Packs and never modifies the original game." />
-                    <WrapPanel>
-                      <Button Classes="subtle" Click="Help_Click" Margin="0,0,8,4" Content="User guide" />
-                      <Button Classes="subtle" Click="OpenDocs_Click" Margin="0,0,8,4" Content="Online documentation" />
-                      <Button Classes="subtle" Click="About_Click" Margin="0,0,8,4" Content="About / version" />
-                    </WrapPanel>
-                  </StackPanel>
-                </Border>
               </StackPanel>
             </ScrollViewer>
           </Grid>
@@ -1590,12 +1136,8 @@
                   <Grid RowDefinitions="Auto,*" RowSpacing="7">
                     <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
                       <StackPanel Orientation="Horizontal" Spacing="3">
-                        <Button Classes="tool" Click="PreviousFrame_Click" ToolTip.Tip="Previous frame"><Path Classes="icon small" Data="{StaticResource Icon.SkipBack}" /></Button>
-                        <Button Classes="tool" Click="PlayAnimation_Click" ToolTip.Tip="Play / pause"><Path Classes="icon small" Data="{StaticResource Icon.Play}" /></Button>
-                        <Button Classes="tool" Click="NextFrame_Click" ToolTip.Tip="Next frame"><Path Classes="icon small" Data="{StaticResource Icon.SkipForward}" /></Button>
                       </StackPanel>
                       <TextBlock Grid.Column="1" Name="DockTimelineInfo" Classes="caption" VerticalAlignment="Center" Text="Select an animation sequence to see its filmstrip." />
-                      <Border Grid.Column="2" Classes="badge"><TextBlock Text="ORIGINAL TIMING PRESERVED" /></Border>
                     </Grid>
                     <ListBox Grid.Row="1" Name="AnimationTimeline" Classes="timeline" ItemTemplate="{StaticResource FrameTemplate}"
                              ItemsPanel="{StaticResource TimelinePanel}" SelectionChanged="AnimationTimeline_SelectionChanged" />
@@ -1624,7 +1166,6 @@
                             <StackPanel Orientation="Horizontal" Spacing="5"><Path Classes="icon small" Data="{StaticResource Icon.X}" /><TextBlock Text="Remove" /></StackPanel>
                           </Button>
                         </WrapPanel>
-                        <TextBlock Classes="caption" FontSize="10" TextWrapping="Wrap" Text="Approved replacements are compiled into the pack. Drafts stay in the project. Shared-key approvals are explicit." />
                       </StackPanel>
                     </Border>
                   </Grid>
@@ -1653,12 +1194,6 @@
                       <TextBlock Classes="section" Text="SESSION SNAPSHOTS" Margin="0,0,0,5" />
                       <ListBox Name="DiscoverySessionList" ItemTemplate="{StaticResource SessionTemplate}" />
                     </StackPanel>
-                    <Border Grid.Column="2" Classes="card" Padding="9">
-                      <StackPanel Spacing="4">
-                        <TextBlock Classes="section" Text="MEASURED, NOT ASSUMED" />
-                        <TextBlock Classes="caption" TextWrapping="Wrap" Text="Saturation means the measured asset and pattern counts stopped growing. It is not proof that every state was reached. Approved artwork is preserved between chunks." />
-                      </StackPanel>
-                    </Border>
                   </Grid>
                 </Grid>
                 <Grid Name="ValidationDockPanel" IsVisible="False">
@@ -1694,7 +1229,6 @@
                     <Border Grid.Column="2" Classes="card" Padding="10">
                       <StackPanel Spacing="6">
                         <TextBlock Classes="section" Text="REVIEW" />
-                        <TextBlock Classes="caption" TextWrapping="Wrap" Text="Shared tiles are replaced together in a standard Mesen pack. Review the affected objects and explicitly allow the shared replacement if that is intended." />
                         <Button Name="ReviewConflictButton" Classes="cta" Click="ReviewConflict_Click" HorizontalAlignment="Left">
                           <StackPanel Orientation="Horizontal" Spacing="6">
                             <Path Classes="icon small" Data="{StaticResource Icon.Eye}" />
@@ -1727,9 +1261,6 @@
               <TextBlock Name="InspectorAssetName" Classes="h3" Text="No asset selected" Margin="0,3,0,0" />
               <TextBlock Name="InspectorAssetKind" Classes="caption" Text="Select a card in the Asset Library" />
             </StackPanel>
-            <Button Grid.Column="1" Classes="tool" Click="OpenWorkshop_Click" ToolTip.Tip="Edit in Artwork Workshop">
-              <Path Classes="icon small" Data="{StaticResource Icon.WandSparkles}" />
-            </Button>
           </Grid>
 
           <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="12,0,12,0" HorizontalScrollBarVisibility="Disabled">
@@ -1779,7 +1310,6 @@
                     <TextBlock Text="Analyze standard context" />
                   </StackPanel>
                 </Button>
-                <TextBlock Classes="caption" FontSize="9.5" TextWrapping="Wrap" Text="Picked assets keep custom names and categories across exports. Automatic discovery names remain measured." />
               </StackPanel>
 
               <Border Classes="divider" />
@@ -1880,7 +1410,7 @@
                   <TextBlock Text="Approve &amp; Apply" />
                 </StackPanel>
               </Button>
-              <TextBlock Name="InspectorStatusText" Classes="caption" FontSize="10" TextWrapping="Wrap" Text="Changes are stored in the project, never in the ROM." />
+              <TextBlock Name="InspectorStatusText" Classes="caption" FontSize="10" TextWrapping="Wrap" Text="" />
             </StackPanel>
           </Border>
         </Grid>
@@ -1888,7 +1418,7 @@
     </Grid>
 
     <!-- ============================ STATUS BAR ============================ -->
-    <Border Grid.Row="2" Name="StatusBar" Classes="statusBar" Background="{DynamicResource StudioStatusBrush}" BorderBrush="{DynamicResource StudioBorderBrush}" BorderThickness="0,1,0,0">
+    <Border Grid.Row="4" Name="StatusBar" Classes="statusBar" Background="{DynamicResource StudioStatusBrush}" BorderBrush="{DynamicResource StudioBorderBrush}" BorderThickness="0,1,0,0">
       <Grid ColumnDefinitions="Auto,*,Auto" Margin="12,0" VerticalAlignment="Center">
         <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
           <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">

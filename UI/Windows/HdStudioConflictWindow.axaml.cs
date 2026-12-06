@@ -45,6 +45,9 @@ namespace Mesen.Windows
 
 			List<HdStudioContextResolver.Proposal> rules = proposals?.ToList() ?? new List<HdStudioContextResolver.Proposal>();
 			RuleList.ItemsSource = rules;
+			Button apply = this.GetControl<Button>("ApplyRuleButton");
+			apply.IsEnabled = false;
+			RuleList.SelectionChanged += (_, _) => apply.IsEnabled = RuleList.SelectedItem != null;
 			if(rules.Count > 0) {
 				RuleList.SelectedIndex = 0;
 			} else {

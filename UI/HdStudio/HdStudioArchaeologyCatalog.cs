@@ -286,6 +286,24 @@ namespace Mesen.HdStudio
 				result.AssetsObserved++;
 			}
 
+			var knownContent = assets.Select(a => a.TileData).ToHashSet(StringComparer.OrdinalIgnoreCase);
+			foreach(var node in graph.Nodes.Values.Where(n => n.Type == "prgTileSource")) {
+				if(assets.Count >= assetLimit) {
+					break;
+				}
+				string tile = node.Properties["tileData"];
+				if(!knownContent.Add(tile)) {
+					continue;
+				}
+				assets.Add(new HdStudioArchaeologyCatalogAsset {
+					Id = "staticPattern:" + romKey + ":prg:" + tile, Kind = "staticPattern",
+					Name = "Graphics source at PRG $" + node.Properties["firstPrgOffset"],
+					GraphNode = node.Id, Pattern = tile, TileData = tile, ChrType = "NesChrRam",
+					Palette = NeutralPalette, Confidence = 0.7, ValidationStatus = "static-source-candidate",
+					Provenance = node.Provenance, Observed = false, Replaceable = true
+				});
+				result.AssetsStatic++;
+			}
 			result.AssetsExposed = assets.Count;
 			result.TwentyObservedAvailable = result.AssetsObserved >= 20;
 

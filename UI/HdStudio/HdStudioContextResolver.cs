@@ -17,9 +17,9 @@ namespace Mesen.HdStudio
 	{
 		public sealed class Proposal
 		{
-			public string Rule = "";
-			public string Title = "";
-			public string Detail = "";
+			public string Rule { get; set; } = "";
+			public string Title { get; set; } = "";
+			public string Detail { get; set; } = "";
 			public int SelectedOccurrences;
 			public int AffectedOtherOccurrences;
 			public double Confidence;

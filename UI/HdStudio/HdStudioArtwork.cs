@@ -37,6 +37,9 @@ namespace Mesen.HdStudio
 			public bool FlipV;
 			public bool BackgroundPriority;
 			public string Palette = "";
+			/// <summary>Observed CHR address; -1 when unknown. Used only to expand
+			/// CHR-RAM assets over every upload seen at the same slot.</summary>
+			public int ChrAddr = -1;
 			/// <summary>Optional per-cell raw condition expression (parser-supported tokens,
 			/// '&amp;'-separated). Empty uses the asset-wide ExtraCondition.</summary>
 			public string Condition = "";

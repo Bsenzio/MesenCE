@@ -24,6 +24,9 @@ namespace Mesen.HdStudio
 		public bool IsNew { get; set; }
 		public bool HasReplacement { get; set; }
 		public bool Locked { get; set; }
+		public int Variants { get; set; } = 1;
+		public bool HasVariants => Variants > 1;
+		public string VariantLabel => "\u00D7" + Variants;
 
 		private Bitmap? _thumbnail;
 		private bool _thumbnailLoaded;

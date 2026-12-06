@@ -4,7 +4,7 @@ This is the v0.8 measurement engine. It keeps the v0.7.1 evidence format and
 adds the generalized corrections required by the v0.8 directive:
 
   1. Adaptive frame budgets inside one deterministic capture process
-     (900 / 1800 / 3600 / 6000 frames, configurable). The runner pauses at each
+     (1800 / 3600 / 6000 frames by default; 900 is quick-smoke only). The runner pauses at each
      budget, inspects the real visible frame and continues only when no suitable
      graphical object is present. A late sprite therefore costs one capture, not
      four power-on runs.
@@ -23,7 +23,7 @@ adds the generalized corrections required by the v0.8 directive:
 Evidence stays local. ROM bytes and commercial packs are never committed.
 
 Example:
-  python scripts/hdstudio_v08_autoreplace.py --selected "Game.nes" --budgets 900;1800;3600;6000
+  python scripts/hdstudio_v08_autoreplace.py --selected "Game.nes" --budgets 1800;3600;6000
 """
 import argparse
 import hashlib
@@ -44,7 +44,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import hdstudio_v071_autoreplace as v71  # noqa: E402
 
 
-DEFAULT_BUDGETS = [900, 1800, 3600, 6000]
+DEFAULT_BUDGETS = [1800, 3600, 6000]
 DEFAULT_PROFILES = {
     "default": r"D:\MesenHigh\scripts\deterministic_input.lua",
     "menu": r"D:\MesenHigh\scripts\deterministic_input_menu.lua",
@@ -1095,8 +1095,8 @@ def main():
                     help="default profile script (kept for compatibility)")
     ap.add_argument("--profiles", default="default;menu;alt",
                     help="deterministic input profiles in order (default;menu;alt)")
-    ap.add_argument("--budgets", default="900;1800;3600;6000",
-                    help="adaptive frame budgets probed in one capture")
+    ap.add_argument("--budgets", default="1800;3600;6000",
+                    help="adaptive frame budgets probed in one capture (1,800 default; 900 quick-smoke only)")
     ap.add_argument("--target-mode", choices=("sprite", "background", "auto"), default="auto")
     ap.add_argument("--live-timeout", type=int, default=300)
     ap.add_argument("--scale", type=int, default=2)

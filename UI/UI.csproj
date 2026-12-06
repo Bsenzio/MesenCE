@@ -707,4 +707,8 @@
 	<Target Name="CreateHdStudioLauncher" AfterTargets="Build" Condition="'$(RuntimeIdentifier)'=='win-x64' And '$(DesignTimeBuild)'!='true'">
 		<Copy SourceFiles="$(TargetDir)$(AssemblyName).exe" DestinationFiles="$(OutDir)RetroArcDoHDStudio.exe" SkipUnchangedFiles="true" />
 	</Target>
+  <ItemGroup>
+    <None Include="../scripts/reconstruction_*.py" Link="Tools/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="../scripts/reconstruction.py" Link="Tools/reconstruction.py" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

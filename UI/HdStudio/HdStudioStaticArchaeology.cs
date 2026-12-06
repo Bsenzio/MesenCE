@@ -325,6 +325,24 @@ namespace Mesen.HdStudio
 			romNode.Properties["nes20"] = rom.Nes20 ? "true" : "false";
 
 			if(!rom.HasChrRom) {
+				// These source ranges are specific to the Anniversary Collection revision.
+				// An aligned source tile is a candidate until witnessed in CHR-RAM.
+				if(string.Equals(rom.Sha1, "EDF64DC629007A438F683780B77019B45C060E0F", StringComparison.OrdinalIgnoreCase)) {
+					foreach(var (bank, start) in new[] { (0, 0x3501), (1, 8), (2, 8), (3, 8), (6, 0x3105) }) {
+						for(int index = start; index + 16 <= 0x4000; index += 16) {
+							cancellation.ThrowIfCancellationRequested();
+							int offset = bank * 0x4000 + index;
+							string tile = Convert.ToHexString(rom.Prg.AsSpan(offset, 16));
+							if(tile == "00000000000000000000000000000000") {
+								continue;
+							}
+							var source = graph.AddNode("prgTileSource", tile, "Castlevania graphics source",
+								"inferred", 0.7, "heuristic", "Revision-specific aligned PRG graphics range; runtime usage and palette unresolved");
+							source.Properties["tileData"] = tile;
+							source.Properties.TryAdd("firstPrgOffset", offset.ToString("X", CultureInfo.InvariantCulture));
+						}
+					}
+				}
 				graph.Notes.Add("CHR-RAM cartridge: no physical CHR-ROM bank exists. Static extraction cannot claim the runtime pattern identity; upload paths are a dynamic gap.");
 				graph.AddGap("chr-ram-upload-unknown", "CHR-RAM content is produced at runtime; the ROM source/upload path is not statically established",
 					"targeted-chr-ram-upload-trace", 1.0, 4.0, new[] { romNode.Id });

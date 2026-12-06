@@ -40,9 +40,37 @@ import hdstudio_v071_autoreplace as v71  # noqa: E402
 import hdstudio_v08_autoreplace as v08  # noqa: E402
 
 
-VERSION = "0.9-fullbench-1"
-DEFAULT_BUDGETS = [900, 1800]
+VERSION = "0.9.2-fullbench-1"
+# v0.9.2: 1,800 is the default capture budget. 900 is only for --quick-smoke.
+DEFAULT_BUDGETS = [1800]
 DEFAULT_PROFILES = ["default", "menu"]
+
+
+def engine_identity(path):
+    """Return the v0.9.2 package fingerprint and the two engine file hashes.
+
+    fingerprint = sha256( sha256(MesenCore.dll) + "|" + sha256(Mesen.dll) )
+    The apphost (Mesen.exe) is deliberately excluded. The two DLLs are the
+    engine: the native core and the managed UI/HdStudio assembly.
+    """
+    folder = path if os.path.isdir(path) else os.path.dirname(os.path.abspath(path))
+    core = os.path.join(folder, "MesenCore.dll")
+    ui = os.path.join(folder, "Mesen.dll")
+    if not os.path.isfile(core) or not os.path.isfile(ui):
+        raise SystemExit("engine DLLs not found next to %s (need MesenCore.dll and Mesen.dll)" % folder)
+    core_sha = v71.sha256(core)
+    ui_sha = v71.sha256(ui)
+    digest = __import__("hashlib").sha256((core_sha + "|" + ui_sha).encode("ascii")).hexdigest()
+    return digest, {"MesenCore.dll": core_sha, "Mesen.dll": ui_sha,
+                    "MesenCore.dll.bytes": os.path.getsize(core),
+                    "Mesen.dll.bytes": os.path.getsize(ui)}
+
+
+def assert_engine(path, expected):
+    digest, files = engine_identity(path)
+    if expected and digest.lower() != expected.strip().lower():
+        raise SystemExit("engine fingerprint mismatch: package=%s expected=%s" % (digest, expected))
+    return digest, files
 
 
 def read_live_rows(path):
@@ -296,7 +324,7 @@ class BenchConfig:
     asset_kind: str = "auto"
 
 
-def process_rom(rom, cfg, engine_fingerprint):
+def process_rom(rom, cfg, package_fingerprint, engine_files=None):
     stem = v71.safe_name(os.path.splitext(rom["name"])[0])
     #Windows strips trailing spaces/dots from directory names. A few ROM names
     #contain them; use a sanitized capture alias so the pack path is addressable.
@@ -312,7 +340,7 @@ def process_rom(rom, cfg, engine_fingerprint):
     previous = v71.load_json(result_path, {})
     if previous and not cfg.force and str(previous.get("status", "")).startswith("verified"):
         tc = previous.get("testConfig") or {}
-        if (previous.get("engineFingerprint") == engine_fingerprint and
+        if (previous.get("packageFingerprint") == package_fingerprint and
                 tc.get("assets") == cfg.assets and tc.get("scale") == cfg.scale and
                 tc.get("budgets") == cfg.budgets and tc.get("profiles") == [p[0] for p in cfg.profiles] and
                 tc.get("assetKind", "auto") == cfg.asset_kind):
@@ -338,7 +366,8 @@ def process_rom(rom, cfg, engine_fingerprint):
             "verificationScenes": cfg.verify_scenes,
             "assetKind": cfg.asset_kind,
         },
-        "engineFingerprint": engine_fingerprint,
+        "packageFingerprint": package_fingerprint,
+        "engineFiles": engine_files or {},
         "benchmarkVersion": VERSION,
     }
     #Capture one deterministic scene. v08 keeps the probe and profile logic.
@@ -470,12 +499,18 @@ def process_rom(rom, cfg, engine_fingerprint):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--mesen", default=r"D:\MesenHigh\bin\win-x64\Release\Mesen.exe")
+    ap.add_argument("--mesen", default=r"D:\MesenHighWork\dist\RetroArcDoHDStudio-v0.9.2\Mesen.exe",
+                    help="must be the v0.9.2 package Mesen.exe; the package manifest is asserted")
     ap.add_argument("--base-home", default=r"D:\MesenHighWork\mesen-home")
     ap.add_argument("--inventory", default=r"D:\MesenHighWork\validation-v09\inventory\library-inventory-v09.json")
     ap.add_argument("--out-root", default=r"D:\MesenHighWork\validation-v09\fullbench")
     ap.add_argument("--assets", type=int, default=20)
-    ap.add_argument("--budgets", default="900;1800")
+    ap.add_argument("--budgets", default="1800",
+                    help="capture budgets; 1800 is the v0.9.2 default (900 via --quick-smoke)")
+    ap.add_argument("--quick-smoke", action="store_true",
+                    help="use the 900-frame quick-smoke budget instead of the 1,800 default")
+    ap.add_argument("--expect-fingerprint", default="",
+                    help="assert the package fingerprint (sha256 over MesenCore.dll|Mesen.dll)")
     ap.add_argument("--profiles", default="default")
     ap.add_argument("--scale", type=int, default=2)
     ap.add_argument("--workers", type=int, default=6)
@@ -509,6 +544,8 @@ def main():
         unique = unique[args.start:]
     if args.limit:
         unique = unique[:args.limit]
+    if args.quick_smoke and args.budgets == "1800":
+        args.budgets = "900"
     budgets = sorted({int(x) for x in re.split(r"[;,]", args.budgets) if x.strip().isdigit()})
     profiles = [(p.strip().lower(), v08.DEFAULT_PROFILES[p.strip().lower()])
                 for p in args.profiles.split(";") if p.strip().lower() in v08.DEFAULT_PROFILES]
@@ -518,10 +555,16 @@ def main():
                       max(1, args.assets), args.scale, args.workers,
                       args.isolated_per_rom, args.force, args.short_work,
                       args.live_timeout, args.verify_scenes, args.asset_kind)
-    engine_fingerprint = v71.sha256(args.mesen)[:16]
+    expected = args.expect_fingerprint
+    if not expected:
+        manifest_path = os.path.join(os.path.dirname(os.path.abspath(args.mesen)), "PACKAGE_MANIFEST.json")
+        if os.path.exists(manifest_path):
+            expected = v71.load_json(manifest_path, {}).get("packageFingerprint", "")
+    package_fingerprint, engine_files = assert_engine(args.mesen, expected)
     print(json.dumps({"roms": len(unique), "workers": cfg.workers, "assets": cfg.assets,
                       "budgets": budgets, "profiles": [p[0] for p in profiles],
-                      "engineFingerprint": engine_fingerprint}), flush=True)
+                      "packageFingerprint": package_fingerprint, "engineFiles": engine_files}),
+          flush=True)
     existing = []
     if args.merge_existing:
         loaded = v71.load_json(args.merge_existing, [])
@@ -531,7 +574,7 @@ def main():
     by_sha = {(r.get("sha256") or "").lower(): r for r in results}
     lock = __import__("threading").Lock()
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, cfg.workers)) as pool:
-        futures = {pool.submit(process_rom, rom, cfg, engine_fingerprint): rom for rom in unique}
+        futures = {pool.submit(process_rom, rom, cfg, package_fingerprint, engine_files): rom for rom in unique}
         for future in concurrent.futures.as_completed(futures):
             rom = futures[future]
             try:
@@ -569,7 +612,9 @@ def summarize(results):
         status = result.get("status", "unknown")
         counts[status] = counts.get(status, 0) + 1
     verified = sum(1 for r in results if str(r.get("status", "")).startswith("verified"))
+    fingerprints = sorted({r.get("packageFingerprint") for r in results if r.get("packageFingerprint")})
     return {
+        "packageFingerprint": fingerprints[0] if len(fingerprints) == 1 else fingerprints,
         "attempted": len(results),
         "verified": verified,
         "statusCounts": counts,

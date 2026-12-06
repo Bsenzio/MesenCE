@@ -42,6 +42,13 @@ namespace Mesen.HdStudio
 			public string ConditionMapPath = "";
 			public bool Minimal;
 			public bool DryRun;
+			/// <summary>Accept keys shared with other captured assets instead of
+			/// refusing the import. The compiler records the shared replacement.</summary>
+			public bool MergeShared;
+			/// <summary>Write an asset whose keys were never observed in the live
+			/// evidence. Off by default so a stale catalog entry cannot be a silent
+			/// no-op.</summary>
+			public bool AllowStale;
 		}
 
 		public static int Run(string romPath, string outFolder, Options options, uint[] nesPalette, Action<string> log)
@@ -73,6 +80,41 @@ namespace Mesen.HdStudio
 			if(asset.Tiles.Count == 0) {
 				log("Import: the selected asset has no tile occurrences; capture it with the mapper-aware atlas first.");
 				return 1;
+			}
+
+			//Live evidence is the only source that can tell whether a CHR-RAM key is
+			//still on screen. Without it the importer must not pretend a stale key is
+			//usable: standard Mesen would silently change zero pixels.
+			HdStudioLiveKeys liveKeys = HdStudioLiveKeys.Load(outFolder);
+			List<(string Key, string Palette)> originalKeys = asset.Tiles
+				.Select(t => (HdStudioCatalog.GetTileKey(t), t.Palette))
+				.Where(k => k.Item1.Length > 0)
+				.Distinct()
+				.ToList();
+			List<List<(string Key, string Palette)>> positionKeys = asset.Tiles
+				.GroupBy(t => (t.X, t.Y))
+				.Select(g => g.Select(t => (HdStudioCatalog.GetTileKey(t), t.Palette))
+					.Where(k => k.Item1.Length > 0).ToList())
+				.Where(g => g.Count > 0)
+				.ToList();
+			int checkpoints = liveKeys.TotalCheckpoints;
+			(int allSeen, int anySeen) = liveKeys.CheckpointsForComposition(positionKeys);
+			if(checkpoints > 0) {
+				if(anySeen == 0 && !options.AllowStale) {
+					string sample = string.Join(", ", originalKeys.Take(4).Select(k =>
+						k.Key.Substring(0, Math.Min(12, k.Key.Length)) + "/" + k.Palette));
+					log($"Import: error: unstable-key (seen in 0 of {checkpoints} checkpoints): " +
+						$"none of this asset's {originalKeys.Count} key(s) ({sample}) was observed in the live capture. " +
+						"A standard Mesen pack would match nothing. Re-run the Obtain capture, choose another asset, " +
+						"or pass --allow-stale to write it anyway.");
+					return 1;
+				}
+				if(allSeen < checkpoints) {
+					log($"Import: warning: unstable-key (seen in {anySeen} of {checkpoints} checkpoints; full composition in {allSeen}). " +
+						"CHR-RAM keys are expanded over every upload observed at the same address so later scenes still match.");
+				}
+			} else {
+				log("Import: warning: no live evidence (HdStudio/live) in this pack; the stale-key check was skipped.");
 			}
 
 			NesRomData rom = NesRomData.Load(romPath);
@@ -126,6 +168,7 @@ namespace Mesen.HdStudio
 				Pattern = t.Pattern,
 				TileData = t.TileData,
 				ChrType = t.ChrType,
+				ChrAddr = t.ChrAddress,
 				X = t.X,
 				Y = t.Y,
 				FlipH = t.FlipH,
@@ -135,12 +178,21 @@ namespace Mesen.HdStudio
 				Condition = HdStudioArtwork.LookupCellCondition(settings.CellConditions, t.Pattern, t.X, t.Y) is { Length: > 0 } mapped ? mapped : settings.ExtraCondition
 			}).ToList();
 
+			//CHR-RAM identity is the tile bytes currently loaded at an address. The
+			//catalog records the bytes at one observation; the game rewrites them every
+			//level/frame. Emit every value observed at the same address so the key set
+			//is stable for the whole capture, not just the frame that was picked.
+			List<HdStudioArtwork.TileSpec> expanded = liveKeys.ExpandChrRamTiles(tileSpecs, out int expansionCount);
+			if(expansionCount > 0) {
+				log($"Import: stable keys: {asset.Tiles.Count} tile(s) expanded over {expansionCount} additional observed CHR-RAM upload(s) at the same address.");
+			}
+
 			uint[] original = HdStudioArtwork.RenderOriginal(tileSpecs, rom, nesPalette, Math.Max(8, asset.Width), Math.Max(8, asset.Height));
 			uint[] replacementPixels = composed.Select(HdStudioArtwork.ToArgb).ToArray();
 			HdStudioArtwork.WritePreviews(importsFolder, slug, original, Math.Max(8, asset.Width), Math.Max(8, asset.Height), replacementPixels, targetWidth, targetHeight, log);
 
 			//Segment the one composed image into replacement tiles.
-			List<HdStudioArtwork.Cell> cells = HdStudioArtwork.BuildCells(tileSpecs, composed, targetWidth, targetHeight, packScale, settings.MirrorConditions, log, settings.AllPaletteVariants ? asset.PaletteVariants : null, settings.MatchBackgroundPriority, settings.ExtraCondition);
+			List<HdStudioArtwork.Cell> cells = HdStudioArtwork.BuildCells(expanded, composed, targetWidth, targetHeight, packScale, settings.MirrorConditions, log, settings.AllPaletteVariants ? asset.PaletteVariants : null, settings.MatchBackgroundPriority, settings.ExtraCondition);
 			if(cells.Count == 0) {
 				log("Import: no replacement cells were produced.");
 				return 1;
@@ -152,8 +204,34 @@ namespace Mesen.HdStudio
 				if(sharedAssets.Count > 6) {
 					names += ", ...";
 				}
-				string message = $"The same tile+palette keys are also used by {sharedAssets.Count} other captured asset(s): {names}. Standard Mesen cannot distinguish them unless a supported condition applies, so replacing them together is intentional.";
-				log("Import: warning: " + message);
+				List<string> sharedKeys = new();
+				foreach(HdStudioCatalogAsset other in sharedAssets) {
+					foreach(HdStudioCatalogTile tile in other.Tiles) {
+						string key = HdStudioCatalog.GetTileKey(tile);
+						string composite = key.ToUpperInvariant() + "|" + (tile.Palette ?? "").ToUpperInvariant();
+						if(cells.Any(c => string.Equals(c.Key, key, StringComparison.OrdinalIgnoreCase) &&
+							string.Equals(c.Palette, tile.Palette, StringComparison.OrdinalIgnoreCase)) &&
+							!sharedKeys.Contains(composite, StringComparer.OrdinalIgnoreCase)) {
+							sharedKeys.Add(composite);
+						}
+						if(sharedKeys.Count >= 6) {
+							break;
+						}
+					}
+					if(sharedKeys.Count >= 6) {
+						break;
+					}
+				}
+				string keyList = sharedKeys.Count > 0 ? (" Shared key(s): " + string.Join(", ", sharedKeys)) : "";
+				if(!options.MergeShared) {
+					log($"Import: error: shared-key conflict: {cells.Count} cell(s) use tile+palette keys also used by " +
+						$"{sharedAssets.Count} other captured asset(s): {names}.{keyList} Standard Mesen cannot distinguish " +
+						"them without a condition. Pass --merge-shared to replace all of them together, add " +
+						"--condition/--condition-map, or choose a disjoint asset.");
+					return 1;
+				}
+				log($"Import: warning: merging shared keys with {sharedAssets.Count} other captured asset(s): {names}.{keyList} " +
+					"--merge-shared requested; all occurrences will be replaced together.");
 			}
 
 			int tileSize = 8 * packScale;
@@ -199,6 +277,10 @@ namespace Mesen.HdStudio
 			try {
 				string projectPath = HdStudioProject.GetDefaultPath(outFolder);
 				HdStudioProject project = File.Exists(projectPath) ? HdStudioProject.Load(projectPath) : HdStudioProject.Create(romPath, outFolder, packScale, log);
+				if(project.OutputScale != packScale) {
+					log($"Import: outputScale follows the import scale: project {project.OutputScale}x -> {packScale}x.");
+					project.OutputScale = packScale;
+				}
 				string id = "replacement:" + HdStudioProject.StableId(asset.Id + "|" + (managed ? "managed" : "legacy"));
 				HdStudioReplacement? replacement = project.Replacements.FirstOrDefault(r => string.Equals(r.Id, id, StringComparison.OrdinalIgnoreCase));
 				if(replacement == null) {
@@ -219,7 +301,7 @@ namespace Mesen.HdStudio
 				replacement.TargetWidth = targetWidth;
 				replacement.TargetHeight = targetHeight;
 				replacement.Approval = "approved";
-				replacement.AllowSharedReplacement = sharedAssets.Count > 0;
+				replacement.AllowSharedReplacement = options.MergeShared && sharedAssets.Count > 0;
 				replacement.UpdatedAtUtc = DateTime.UtcNow.ToString("O");
 				//A managed import is emitted by the compiler, so it is not part of the immutable
 				//base snapshot. A legacy/minimal import was written straight into hires.txt and

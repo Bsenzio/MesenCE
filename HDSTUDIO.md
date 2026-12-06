@@ -22,7 +22,8 @@ Measured on the local 1,291-ROM library:
 | Remaining unresolved | 15 no-visible, 3 partial, 3 failed, 2 unsupported |
 
 - **Adaptive exploration in one capture:** `scripts/hdstudio_v08_autoreplace.py`
-  pauses at 900 / 1,800 / 3,600 / 6,000 frames, inspects the real visible frame and
+  pauses at 1,800 / 3,600 / 6,000 frames (v0.9.2 default; 900 is the
+  `--quick-smoke` budget only), inspects the real visible frame and
   resumes only while the screen is still producing new evidence. A stagnant
   title/menu stops after 1,800 frames; a rendered background at 3,600 is used
   instead of waiting for 6,000. The v0.7.1 fixed-frame selection is preserved as
@@ -777,3 +778,18 @@ the generated packs.
 3. Import external profiles (RAM maps, disassemblies) and cc65 `.dbg` files for homebrew
 4. Automatic placement of the redrawn PNGs into `hires.txt` and side-by-side original/HD view
 5. Full player animation set (remaining edge/scripted states) and better boss object captures
+
+## Taller de reconstrucción
+
+Desde RetroArchaeology, abre **Taller de reconstrucción** con una ROM y un pack seleccionados. El índice visual pagina los activos de `HdStudio/assets/assets.json` y las reglas de `hires.txt`. Selecciona una pareja NES/HD para editar píxeles, importar una imagen o generar una variante. Cada edición se guarda por ID en `HdStudio/reconstruction`. **Construir HD pack** genera una carpeta nueva. Las composiciones pasan por el importador y el compilador nativos. Las ediciones directas de reglas conservan sus condiciones y usan un atlas propio.
+
+El taller usa Python 3, Tk, Pillow y requests. El backend local requiere NumPy y ONNX Runtime, y admite modelos de transferencia de estilo RGB NCHW float32 con valores de 0 a 255. El selector abre un archivo ONNX local. Para un servidor de imágenes compatible, indica una URL de edición, un modelo y, si procede, una clave. El taller envía una pose por solicitud confirmada y muestra el campo de consumo devuelto por el servidor. La clave permanece en memoria.
+
+```text
+Mesen.exe --hdstudio GAME.nes --reconstruct --out=PROJECT
+Mesen.exe --hdstudio GAME.nes --reconstruct --out=PROJECT --build=NEW_PACK
+Mesen.exe --hdstudio GAME.nes --reconstruct --out=PROJECT --paint-pack=NEW_PACK --onnx=MODEL --atlas=Chr_0.png
+Mesen.exe --hdstudio GAME.nes --reconstruct --out=PROJECT --paint-compositions=NEW_PACK --onnx=MODEL
+```
+
+La proyección por composición utiliza proyectos 4× y conserva la transparencia y la selección por paleta. El adaptador opcional `--pose-samples=DIRECTORY` incorpora las tablas de pose de Castlevania Anniversary a partir de la ROM comprobada y capturas PPU binaras de los 18 stages. Una combinación de banco y pose representa una posibilidad gráfica. La aparición efectiva se comprueba durante la emulación.

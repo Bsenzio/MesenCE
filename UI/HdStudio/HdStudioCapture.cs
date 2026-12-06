@@ -67,6 +67,11 @@ namespace Mesen.HdStudio
 	///   --remove-background / --keep-largest / --bg-tolerance=N / --no-crop
 	///   --fit=contain|stretch  --anchor=center|bottom|top|left|right  --padding=N
 	///   --import-scale=N  Output scale (2-6); a different scale needs --minimal
+	///   --merge-shared    Accept keys shared with other assets (clear conflict message otherwise)
+	///   --allow-stale     Write an asset whose keys were never seen in the live evidence
+	///   --list-assets     Print captured assets with live occurrences (offline)
+	///   --visible         With --list-assets: only assets present in the scene
+	///   --scene=N         With --list-assets --visible: sampled checkpoint to inspect
 	///   --mirror-conditions  Add standard hmirror/vmirror conditions for flipped occurrences (both axes uses &)
 	///   --match-bgpriority  Add the standard bgpriority condition for tiles captured with background priority
 	///   --all-palettes    Replace every observed palette variant of the asset (default: first palette only)
@@ -131,6 +136,14 @@ namespace Mesen.HdStudio
 			public string ImportConditionMap = "";
 			public bool ImportMinimal;
 			public bool ImportDryRun;
+			public bool ImportMergeShared;
+			public bool ImportAllowStale;
+			public bool ListAssets;
+			public bool AgentList;
+			public string? PreviewTo;
+			public bool StockCheck;
+			public bool ListVisible;
+			public int ListScene = -1;
 			public string ContextPlanOut = "";
 			public bool Export;
 			public string? ExportRoot;
@@ -199,6 +212,20 @@ namespace Mesen.HdStudio
 			AttachToParentConsole();
 
 			Options opt = ParseArgs(args);
+            if(args.Any(arg => arg.Equals("--reconstruct", StringComparison.OrdinalIgnoreCase))) {
+                try {
+                    if(string.IsNullOrEmpty(opt.RomPath) || string.IsNullOrEmpty(opt.OutFolder)) {
+                        Log("Usage: --hdstudio game.nes --reconstruct --out=SOURCE [--build=DEST | --paint-pack=DEST --onnx=MODEL --atlas=PNG ...]");
+                        return 1;
+                    }
+                    var workshopArgs = args.Where(arg => arg.StartsWith("--paint-pack=") || arg.StartsWith("--onnx=") ||
+                        arg.StartsWith("--atlas=") || arg.StartsWith("--pose-samples=") || arg.StartsWith("--paint-compositions=") || arg.StartsWith("--build=") || arg == "--merge-shared").ToArray();
+                    using var workshop = HdStudioReconstruction.Start(opt.RomPath, opt.OutFolder, workshopArgs);
+                    workshop.WaitForExit();
+                    return workshop.ExitCode;
+                } catch(Exception ex) { Log("Reconstruction: " + ex.Message); return 1; }
+            }
+
 			if(!string.IsNullOrWhiteSpace(opt.ContextPlanOut)) {
 				string packFolder = Path.GetFullPath(opt.OutFolder ?? ".", Program.OriginalFolder);
 				if(string.IsNullOrWhiteSpace(opt.ImportAsset)) {
@@ -398,6 +425,30 @@ namespace Mesen.HdStudio
 				return HdStudioAssets.Export(opt.RomPath!, outFolder, Log);
 			}
 
+			if(opt.PreviewTo != null) {
+				HdStudioCatalog catalog = HdStudioCatalog.Load(outFolder);
+				var asset = catalog.Assets.FirstOrDefault(a => a.Id == opt.ImportAsset);
+				if(asset == null) { Log("Unknown asset id."); return 1; }
+				string image = HdStudioCatalog.EnsureOriginalPreview(catalog, asset, ConfigManager.Config.Nes.UserPalette);
+				if(!File.Exists(image)) { Log("Original preview unavailable."); return 1; }
+				File.Copy(image, opt.PreviewTo);
+				return 0;
+			}
+
+			if(opt.StockCheck) {
+				var project = HdStudioProject.Load(HdStudioProject.GetDefaultPath(outFolder));
+				var gate = HdStudioStockGate.Run(project, Log);
+				Log(gate.Describe());
+				return gate.Status == HdStudioStockGate.Passed ? 0 : 1;
+			}
+
+			if(opt.ListAssets) {
+				//Offline: list captured assets with live occurrences so an object can be
+				//picked from the command line. No ROM/emulator run is required.
+				return HdStudioAssetList.Run(opt.RomPath!, outFolder, opt.ListVisible,
+					opt.ListScene, Log, opt.AgentList);
+			}
+
 			if(opt.Compile || opt.Validate) {
 				//Offline: rebuild the project into a standard Mesen pack. This is the same
 				//compiler the Studio window uses; --validate is a dry run that reports errors
@@ -484,7 +535,9 @@ namespace Mesen.HdStudio
 					ExtraCondition = opt.ImportCondition,
 					ConditionMapPath = opt.ImportConditionMap,
 					Minimal = opt.ImportMinimal,
-					DryRun = opt.ImportDryRun
+					DryRun = opt.ImportDryRun,
+					MergeShared = opt.ImportMergeShared,
+					AllowStale = opt.ImportAllowStale
 				}, ConfigManager.Config.Nes.UserPalette, Log);
 			}
 
@@ -1070,6 +1123,9 @@ namespace Mesen.HdStudio
 					switch(name) {
 						case "hdstudio": break;
 						case "reportonly": opt.ReportOnly = true; break;
+						case "agent-list": opt.ListAssets = opt.AgentList = true; break;
+						case "preview-to": opt.PreviewTo = Path.GetFullPath(value, Program.OriginalFolder); break;
+						case "stock-check": opt.StockCheck = true; break;
 						case "verify": opt.Verify = true; break;
 						case "generate": opt.Generate = true; break;
 						case "bgscan": opt.BgScan = true; break;
@@ -1142,6 +1198,17 @@ namespace Mesen.HdStudio
 						case "propose-context": opt.ContextPlanOut = Path.GetFullPath(value, Program.OriginalFolder); break;
 						case "minimal": opt.ImportMinimal = true; break;
 						case "dry-run": opt.ImportDryRun = true; break;
+						case "merge-shared": opt.ImportMergeShared = true; break;
+						case "allow-stale": opt.ImportAllowStale = true; break;
+						case "list-assets": opt.ListAssets = true; break;
+						case "visible": opt.ListVisible = true; break;
+						case "scene":
+							if(int.TryParse(value, out opt.ListScene) && opt.ListScene > 0) {
+								//valid
+							} else {
+								opt.Errors.Add("invalid scene frame: " + value);
+							}
+							break;
 						case "export": opt.Export = true; break;
 						case "export-root":
 							opt.Export = true;

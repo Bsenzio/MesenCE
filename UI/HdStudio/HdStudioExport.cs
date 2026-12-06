@@ -18,6 +18,7 @@ namespace Mesen.HdStudio
 	{
 		public string ExportRoot = "";
 		public string LastExportFolder = "";
+		public bool ArtistTourSeen;
 		public bool LastExportMinimal;
 		public bool LastExportInstall;
 		public bool LastExportBackup = true;
@@ -51,6 +52,7 @@ namespace Mesen.HdStudio
 				if(File.Exists(SettingsPath)) {
 					using JsonDocument doc = JsonDocument.Parse(File.ReadAllText(SettingsPath));
 					JsonElement root = doc.RootElement;
+					settings.ArtistTourSeen = GetBool(root, "artistTourSeen");
 					settings.ExportRoot = GetString(root, "exportRoot");
 					settings.LastExportFolder = GetString(root, "lastExportFolder");
 					settings.LastExportMinimal = GetBool(root, "lastExportMinimal");
@@ -95,6 +97,7 @@ namespace Mesen.HdStudio
 					using(Utf8JsonWriter json = new(stream, new JsonWriterOptions() { Indented = true })) {
 						json.WriteStartObject();
 						json.WriteString("schemaVersion", "1.0.0");
+						json.WriteBoolean("artistTourSeen", ArtistTourSeen);
 						json.WriteString("exportRoot", ExportRoot);
 						json.WriteString("lastExportFolder", LastExportFolder);
 						json.WriteBoolean("lastExportMinimal", LastExportMinimal);
@@ -230,6 +233,22 @@ namespace Mesen.HdStudio
 			return Path.GetFullPath(Path.Combine(root, name));
 		}
 
+		/// <summary>The &lt;supportedRom&gt; value of an existing pack, or "" when it declares none.</summary>
+		private static string ReadSupportedRom(string folder)
+		{
+			const string tag = "<supportedRom>";
+			string hires = Path.Combine(folder, "hires.txt");
+			if(!File.Exists(hires)) {
+				return "";
+			}
+			foreach(string line in File.ReadLines(hires)) {
+				if(line.StartsWith(tag, StringComparison.Ordinal)) {
+					return line.Substring(tag.Length).Trim();
+				}
+			}
+			return "";
+		}
+
 		public static HdStudioExportResult Export(HdStudioProject project, HdStudioExportOptions options, Action<string>? log = null)
 		{
 			HdStudioExportResult result = new();
@@ -263,6 +282,14 @@ namespace Mesen.HdStudio
 			}
 
 			result.DestinationExists = Directory.Exists(destination) && Directory.EnumerateFileSystemEntries(destination).Any();
+			if(result.DestinationExists) {
+				string otherRom = ReadSupportedRom(destination);
+				if(otherRom.Length > 0 && !otherRom.Contains(project.RomSha1, StringComparison.OrdinalIgnoreCase)) {
+					result.Errors.Add("The destination holds an HD pack for a different game: " + destination +
+						". It was not modified. Choose another folder or pack name.");
+					return Finish(result, Report);
+				}
+			}
 			if(result.DestinationExists && !options.OverwriteExisting) {
 				result.Errors.Add("The destination already exists: " + destination + ". Enable overwrite or choose another folder.");
 				return Finish(result, Report);
@@ -458,6 +485,9 @@ namespace Mesen.HdStudio
 			}
 			result.Images = images.Count;
 			result.TileEntries = tileCount;
+			if(tileCount == 0) {
+				result.Errors.Add("The pack contains no tiles, so it would change nothing. Run Discovery first; if it finds no graphics, this game or mapper is not supported.");
+			}
 		}
 
 		private static void WriteManifest(HdStudioProject project, string folder, HdStudioExportResult result, HdStudioExportOptions options, Action<string> report)

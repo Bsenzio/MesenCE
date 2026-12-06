@@ -815,7 +815,8 @@ namespace Mesen.HdStudio
 				codeByBank[window.Index] = code;
 			}
 			int routines = 0;
-			foreach(HdStudioEvidenceNode blockNode in graph.Nodes.Values.Where(n => n.Type == "codeBlock").Take(4096)) {
+			// Adding upload routines changes the graph while these blocks are inspected.
+			foreach(HdStudioEvidenceNode blockNode in graph.Nodes.Values.Where(n => n.Type == "codeBlock").Take(4096).ToList()) {
 				if(token.IsCancellationRequested) {
 					return;
 				}

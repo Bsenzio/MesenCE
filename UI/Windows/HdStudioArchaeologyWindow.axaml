@@ -304,6 +304,7 @@
               <TextBlock Name="DetailNotes" Classes="caption" FontSize="10" TextWrapping="Wrap" />
             </StackPanel>
             <Border Classes="divider" Height="1" />
+            <Button Content="Taller de reconstrucción" Click="Reconstruction_Click" />
             <Button Name="OpenInStudioButton" Classes="cta" Click="OpenInStudio_Click" IsEnabled="False">
               <StackPanel Orientation="Horizontal" Spacing="7">
                 <Path Classes="icon small" Data="{StaticResource Icon.ExternalLink}" />

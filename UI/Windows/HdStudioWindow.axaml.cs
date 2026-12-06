@@ -52,7 +52,6 @@ namespace Mesen.Windows
 		private bool _syncingSelection;
 		private bool _assetGrid = true;
 		private bool _suppressFilterRefresh;
-		private bool _suppressAssetListSelection;
 		private bool _bottomOpen = true;
 		private string _activeWorkspace = "home";
 		private string _bottomTab = "timeline";
@@ -67,8 +66,6 @@ namespace Mesen.Windows
 		private readonly List<HdStudioAssetRow> _assetRows = new();
 		private readonly List<HdStudioCatalogAsset> _filteredAssets = new();
 		private int _assetLimit = 160;
-		private readonly List<HdStudioAssetRow> _spriteRows = new();
-		private readonly List<HdStudioAssetRow> _backgroundRows = new();
 		private readonly List<HdStudioCatalogAsset> _animationRows = new();
 		private readonly List<HdStudioFrameRow> _timelineRows = new();
 		private readonly List<HdStudioCandidateRow> _candidateRows = new();
@@ -83,7 +80,6 @@ namespace Mesen.Windows
 		private HdStudioCatalogAsset? _selectedAsset;
 		private HdStudioCatalogAsset? _sequenceAsset;
 		private HdStudioCatalogAsset? _frameAsset;
-		private HdStudioCatalogAsset? _backgroundAsset;
 		private HdStudioReplacement? _selectedReplacement;
 		private HdStudioAdaptationSettings _editSettings = new();
 		private string _editSourcePath = "";
@@ -122,11 +118,11 @@ namespace Mesen.Windows
 		private TextBlock _romText = null!, _projectText = null!;
 		private Grid _workspaceGrid = null!, _centerGrid = null!;
 		private ThemeVariantScope _themeScope = null!;
-		private Border _assetLibraryPanel = null!, _inspectorPanel = null!, _topBar = null!, _navRail = null!, _statusBar = null!;
+		private Border _assetLibraryPanel = null!, _inspectorPanel = null!, _topBar = null!, _statusBar = null!;
 		private Control _bottomDock = null!;
 		private GridSplitter _assetSplitter = null!, _inspectorSplitter = null!;
-		private Grid _homePage = null!, _discoveryPage = null!, _spritesPage = null!, _backgroundsPage = null!;
-		private Grid _animationsPage = null!, _artworkPage = null!, _previewPage = null!, _exportPage = null!, _settingsPage = null!;
+		private Grid _homePage = null!, _discoveryPage = null!;
+		private Grid _animationsPage = null!, _artworkPage = null!, _exportPage = null!, _settingsPage = null!;
 		private Grid _libraryPage = null!, _batchPage = null!;
 		private ListBox _romLibraryList = null!, _batchGameList = null!;
 		private readonly List<HdStudioRomRow> _romRows = new();
@@ -139,10 +135,10 @@ namespace Mesen.Windows
 		private DateTime _batchStartedUtc;
 
 		//Asset library
-		private ListBox _assetList = null!, _spriteGalleryList = null!, _backgroundList = null!;
+		private ListBox _assetList = null!;
 		private TextBox _assetSearchBox = null!;
 		private ComboBox _statusFilterBox = null!;
-		private TextBlock _assetCountText = null!, _assetCountsDetailText = null!, _thumbnailSizeText = null!;
+		private TextBlock _assetCountText = null!, _thumbnailSizeText = null!;
 		private Slider _thumbnailSizeSlider = null!;
 		private Button _gridViewButton = null!, _listViewButton = null!, _loadMoreAssetsButton = null!;
 
@@ -163,20 +159,17 @@ namespace Mesen.Windows
 		private Button _applyButton = null!;
 
 		//Artwork
-		private HdStudioArtworkCanvas _originalCanvas = null!, _replacementCanvas = null!, _homePreviewCanvas = null!;
+		private HdStudioArtworkCanvas _originalCanvas = null!, _replacementCanvas = null!;
 		private TextBox _sourcePathBox = null!;
-		private TextBlock _workshopTitleText = null!, _workshopSubtitleText = null!, _workshopStatusText = null!, _workshopStatusInspector = null!;
 		private TextBlock _originalSizeBadge = null!, _replacementSizeBadge = null!;
-		private CheckBox _showGridCheck = null!, _showCheckerCheck = null!;
 		private Button _gridToggleButton = null!, _cropToolButton = null!;
 		private ListBox _animationList = null!, _animationTimeline = null!;
 		private Image _animationPreview = null!;
-		private TextBlock _animationInfoText = null!, _timelineInfoText = null!, _dockTimelineInfo = null!, _animationSubtitle = null!;
+		private TextBlock _workshopStatusText = null!, _workshopStatusInspector = null!;
+		private TextBlock _animationInfoText = null!, _timelineInfoText = null!, _dockTimelineInfo = null!;
 		private Button _playAnimationButton = null!, _loopAnimationButton = null!;
 
 		//Backgrounds
-		private Image _backgroundPreview = null!;
-		private TextBlock _backgroundInfoText = null!, _backgroundsSubtitle = null!, _backgroundGridLabel = null!;
 
 		//Discovery / capture
 		private HdStudioGameplayCanvas _gameplayCanvas = null!;
@@ -203,18 +196,16 @@ namespace Mesen.Windows
 
 		//Export
 		private TextBox _exportRootBox = null!, _exportNameBox = null!;
-		private TextBlock _exportDestinationText = null!, _exportDestinationHint = null!, _exportProjectFolderText = null!, _exportCurrentPackText = null!, _exportResultText = null!;
-		private TextBlock _exportSummaryPackName = null!, _exportSummaryApproved = null!, _exportSummaryScale = null!, _exportSummaryValidation = null!, _exportSummaryFiles = null!, _exportSummaryDestination = null!;
+		private TextBlock _exportDestinationText = null!, _exportDestinationHint = null!, _exportResultText = null!;
 		private CheckBox _exportMinimalCheck = null!, _exportInstallCheck = null!, _exportOverwriteCheck = null!, _exportBackupCheck = null!;
 		private Button _exportRunButton = null!;
 
 		//Settings / diagnostics
-		private ComboBox _themeBox = null!;
 		private CheckBox _defaultGridCheck = null!, _defaultCheckerCheck = null!;
 		private NumericUpDown _scaleBox = null!, _framesBox = null!;
 		private ProgressBar _buildProgress = null!;
 		private TextBox _logBox = null!;
-		private TextBlock _validationText = null!, _projectSummaryText = null!, _projectPathText = null!, _baseStatusText = null!, _projectVersionText = null!;
+		private TextBlock _validationText = null!, _projectSummaryText = null!, _projectPathText = null!, _baseStatusText = null!;
 		private TextBox _validationDetailsBox = null!;
 		private TextBlock _dockValidationHeadline = null!, _dockValidationDetail = null!;
 		private TextBox _logBoxDock = null!;
@@ -231,8 +222,7 @@ namespace Mesen.Windows
 
 		//Home
 		private ItemsControl _recentProjectsList = null!;
-		private TextBlock _welcomeStatusText = null!, _homeAssetStat = null!, _homeApprovedStat = null!, _homeVerifiedStat = null!;
-		private TextBlock _homeAssetDetail = null!, _homeApprovedDetail = null!, _homeVerifiedDetail = null!;
+		private TextBlock _welcomeStatusText = null!;
 
 		//Sheet slicing (inside flyout)
 		private TextBox _sheetPathBox = null!;
@@ -261,6 +251,9 @@ namespace Mesen.Windows
 				}
 			});
 			KeyDown += Window_KeyDown;
+			AddHandler(KeyDownEvent, (_, e) => Player_Key(e, true), RoutingStrategies.Tunnel);
+			AddHandler(KeyUpEvent, (_, e) => Player_Key(e, false), RoutingStrategies.Tunnel);
+			Deactivated += (_, _) => { if(_player?.IsLoaded == true) InputApi.ResetKeyState(); };
 			SizeChanged += (_, _) => ApplyResponsiveToolbar();
 		}
 
@@ -274,7 +267,6 @@ namespace Mesen.Windows
 			_themeScope = C<ThemeVariantScope>("ThemeScope");
 			_centerGrid = C<Grid>("CenterGrid");
 			_topBar = C<Border>("TopBar");
-			_navRail = C<Border>("NavRail");
 			_statusBar = C<Border>("StatusBar");
 			_assetLibraryPanel = C<Border>("AssetLibraryPanel");
 			_inspectorPanel = C<Border>("InspectorPanel");
@@ -284,11 +276,8 @@ namespace Mesen.Windows
 
 			_homePage = C<Grid>("HomePage");
 			_discoveryPage = C<Grid>("DiscoveryPage");
-			_spritesPage = C<Grid>("SpritesPage");
-			_backgroundsPage = C<Grid>("BackgroundsPage");
 			_animationsPage = C<Grid>("AnimationsPage");
 			_artworkPage = C<Grid>("ArtworkPage");
-			_previewPage = C<Grid>("PreviewPage");
 			_exportPage = C<Grid>("ExportPage");
 			_settingsPage = C<Grid>("SettingsPage");
 			_libraryPage = C<Grid>("LibraryPage");
@@ -297,12 +286,9 @@ namespace Mesen.Windows
 			_batchGameList = C<ListBox>("BatchGameList");
 
 			_assetList = C<ListBox>("AssetList");
-			_spriteGalleryList = C<ListBox>("SpriteGalleryList");
-			_backgroundList = C<ListBox>("BackgroundList");
 			_assetSearchBox = C<TextBox>("AssetSearchBox");
 			_statusFilterBox = C<ComboBox>("StatusFilterBox");
 			_assetCountText = C<TextBlock>("AssetCountText");
-			_assetCountsDetailText = C<TextBlock>("AssetCountsDetailText");
 			_thumbnailSizeText = C<TextBlock>("ThumbnailSizeText");
 			_thumbnailSizeSlider = C<Slider>("ThumbnailSizeSlider");
 			_gridViewButton = C<Button>("GridViewButton");
@@ -348,16 +334,11 @@ namespace Mesen.Windows
 
 			_originalCanvas = C<HdStudioArtworkCanvas>("OriginalCanvas");
 			_replacementCanvas = C<HdStudioArtworkCanvas>("ReplacementCanvas");
-			_homePreviewCanvas = C<HdStudioArtworkCanvas>("HomePreviewCanvas");
 			_sourcePathBox = C<TextBox>("SourcePathBox");
-			_workshopTitleText = C<TextBlock>("WorkshopTitleText");
-			_workshopSubtitleText = C<TextBlock>("WorkshopSubtitleText");
 			_workshopStatusText = C<TextBlock>("WorkshopStatusText");
 			_workshopStatusInspector = C<TextBlock>("WorkshopStatusTextInspector");
 			_originalSizeBadge = C<TextBlock>("OriginalSizeBadge");
 			_replacementSizeBadge = C<TextBlock>("ReplacementSizeBadge");
-			_showGridCheck = C<CheckBox>("ShowGridCheck");
-			_showCheckerCheck = C<CheckBox>("ShowCheckerCheck");
 			_gridToggleButton = C<Button>("GridToggleButton");
 			_cropToolButton = C<Button>("CropToolButton");
 			_animationList = C<ListBox>("AnimationList");
@@ -366,14 +347,9 @@ namespace Mesen.Windows
 			_animationInfoText = C<TextBlock>("AnimationInfoText");
 			_timelineInfoText = C<TextBlock>("TimelineInfoText");
 			_dockTimelineInfo = C<TextBlock>("DockTimelineInfo");
-			_animationSubtitle = C<TextBlock>("AnimationSubtitle");
 			_playAnimationButton = C<Button>("PlayAnimationButton");
 			_loopAnimationButton = C<Button>("LoopAnimationButton");
 
-			_backgroundPreview = C<Image>("BackgroundPreview");
-			_backgroundInfoText = C<TextBlock>("BackgroundInfoText");
-			_backgroundsSubtitle = C<TextBlock>("BackgroundsSubtitle");
-			_backgroundGridLabel = C<TextBlock>("BackgroundGridLabel");
 
 			_gameplayCanvas = C<HdStudioGameplayCanvas>("GameplayCanvas");
 			_gameplayCandidateList = C<ListBox>("GameplayCandidateList");
@@ -424,22 +400,13 @@ namespace Mesen.Windows
 			_exportNameBox = C<TextBox>("ExportNameBox");
 			_exportDestinationText = C<TextBlock>("ExportDestinationText");
 			_exportDestinationHint = C<TextBlock>("ExportDestinationHint");
-			_exportProjectFolderText = C<TextBlock>("ExportProjectFolderText");
-			_exportCurrentPackText = C<TextBlock>("ExportCurrentPackText");
 			_exportResultText = C<TextBlock>("ExportResultText");
-			_exportSummaryPackName = C<TextBlock>("ExportSummaryPackName");
-			_exportSummaryApproved = C<TextBlock>("ExportSummaryApproved");
-			_exportSummaryScale = C<TextBlock>("ExportSummaryScale");
-			_exportSummaryValidation = C<TextBlock>("ExportSummaryValidation");
-			_exportSummaryFiles = C<TextBlock>("ExportSummaryFiles");
-			_exportSummaryDestination = C<TextBlock>("ExportSummaryDestination");
 			_exportMinimalCheck = C<CheckBox>("ExportMinimalCheck");
 			_exportInstallCheck = C<CheckBox>("ExportInstallCheck");
 			_exportOverwriteCheck = C<CheckBox>("ExportOverwriteCheck");
 			_exportBackupCheck = C<CheckBox>("ExportBackupCheck");
 			_exportRunButton = C<Button>("ExportRunButton");
 
-			_themeBox = C<ComboBox>("ThemeBox");
 			_defaultGridCheck = C<CheckBox>("DefaultGridCheck");
 			_defaultCheckerCheck = C<CheckBox>("DefaultCheckerCheck");
 			_scaleBox = C<NumericUpDown>("ScaleBox");
@@ -450,7 +417,6 @@ namespace Mesen.Windows
 			_projectSummaryText = C<TextBlock>("ProjectSummaryText");
 			_projectPathText = C<TextBlock>("ProjectPathText");
 			_baseStatusText = C<TextBlock>("BaseStatusText");
-			_projectVersionText = C<TextBlock>("ProjectVersionText");
 			_validationDetailsBox = C<TextBox>("ValidationDetailsBox");
 			_dockValidationHeadline = C<TextBlock>("DockValidationHeadline");
 			_dockValidationDetail = C<TextBlock>("DockValidationDetail");
@@ -466,12 +432,6 @@ namespace Mesen.Windows
 
 			_recentProjectsList = C<ItemsControl>("RecentProjectsList");
 			_welcomeStatusText = C<TextBlock>("WelcomeStatusText");
-			_homeAssetStat = C<TextBlock>("HomeAssetStat");
-			_homeApprovedStat = C<TextBlock>("HomeApprovedStat");
-			_homeVerifiedStat = C<TextBlock>("HomeVerifiedStat");
-			_homeAssetDetail = C<TextBlock>("HomeAssetDetail");
-			_homeApprovedDetail = C<TextBlock>("HomeApprovedDetail");
-			_homeVerifiedDetail = C<TextBlock>("HomeVerifiedDetail");
 
 			_sheetPathBox = C<TextBox>("SheetPathBox");
 			_sliceColumnsBox = C<NumericUpDown>("SliceColumnsBox");
@@ -568,7 +528,6 @@ namespace Mesen.Windows
 				_defaultCheckerCheck.IsChecked = _settings.ShowCheckerboard;
 				ShowAssetView(_settings.AssetGridView);
 				SetEditorGridDefaults(_settings.ShowTileGrid, _settings.ShowCheckerboard);
-				_themeBox.SelectedIndex = string.Equals(_settings.Theme, "light", StringComparison.OrdinalIgnoreCase) ? 1 : 0;
 				RefreshRecentProjects();
 				UpdateExportPaths();
 			} catch(Exception ex) {
@@ -591,13 +550,11 @@ namespace Mesen.Windows
 			_themeScope.Classes.Set("light", light);
 			_topBar.Background = new SolidColorBrush(Color.Parse(light ? "#FFFFFF" : "#1E2228"));
 			_topBar.BorderBrush = new SolidColorBrush(Color.Parse(light ? "#C9D2DC" : "#3B424C"));
-			_navRail.Background = new SolidColorBrush(Color.Parse(light ? "#E9EDF2" : "#1D2127"));
 			_statusBar.Background = new SolidColorBrush(Color.Parse(light ? "#E9EDF2" : "#14171B"));
 			_assetLibraryPanel.Background = new SolidColorBrush(Color.Parse(light ? "#FFFFFF" : "#22262D"));
 			_inspectorPanel.Background = new SolidColorBrush(Color.Parse(light ? "#FFFFFF" : "#22262D"));
 			_originalCanvas.LightTheme = light;
 			_replacementCanvas.LightTheme = light;
-			_homePreviewCanvas.LightTheme = light;
 			_gameplayCanvas.LightTheme = light;
 			ApplyResponsiveToolbar();
 		}
@@ -671,8 +628,6 @@ namespace Mesen.Windows
 
 		private void SetEditorGridDefaults(bool grid, bool checker)
 		{
-			_showGridCheck.IsChecked = grid;
-			_showCheckerCheck.IsChecked = checker;
 			_checkerToggleCheck.IsChecked = checker;
 			_originalCanvas.ShowTileGrid = grid;
 			_replacementCanvas.ShowTileGrid = grid;
@@ -691,16 +646,55 @@ namespace Mesen.Windows
 				InitializeStudio();
 				ApplyLaunchOptions();
 				ApplyAccessibleNames();
+				if(!_settings.ArtistTourSeen && string.IsNullOrWhiteSpace(_romPath) && _activeWorkspace == "home") ShowArtistTour(0);
 			} catch(Exception ex) {
 				SetStatus("The Studio could not start: " + ex.Message);
 				Log("ERROR: " + ex);
 			}
 		}
 
+		private static readonly (string Page, string Title, string Body)[] ArtistSteps = {
+			("home", "Open your game", "For this example, choose Open NES Game and open your own Bubble Bobble .nes file. You can follow the same steps with another game."),
+			("discover", "Find game graphics", "Choose Find game graphics and let discovery finish. It plays the game and collects tiles and sprites for the library."),
+			("gallery", "Choose a sprite", "Search by name, label or animation. Choose a thumbnail to edit that pose."),
+			("artwork", "Fit your replacement PNG", "Draw the new pose in your pixel editor on a transparent background. Choose Import artwork and align its feet with the original on the tile grid. Save draft keeps it editable."),
+			("artwork", "Apply the artwork", "Choose Approve & Apply to include this pose in the pack. A shared-tile warning means another graphic uses the same pixels. Review the affected graphics before approving."),
+			("export", "Look for the change in game", "Choose Play with HD pack and play to the same pose. Check base pack in stock Mesen tests the original graphics underneath your replacements."),
+			("export", "Export the HD pack", "Choose a destination and select Export HD Pack. The output folder contains hires.txt and PNG sheets for Mesen. Keep the Studio project to edit your artwork later.")
+		};
+		private int _artistStep;
+
+		private void ShowArtistTour(int index)
+		{
+			_artistStep = index;
+			var step = ArtistSteps[index];
+			ShowWorkspace(step.Page);
+			C<TextBlock>("ArtistTourTitle").Text = $"Bubble Bobble  ·  {index + 1}/{ArtistSteps.Length}  ·  {step.Title}";
+			C<TextBlock>("ArtistTourBody").Text = step.Body;
+			C<Button>("ArtistTourBack").IsEnabled = index > 0;
+			C<Button>("ArtistTourNext").Content = index == ArtistSteps.Length - 1 ? "Finish" : "Next";
+			C<Border>("ArtistTourBubble").IsVisible = true;
+		}
+
+		private void ArtistTourStart_Click(object? sender, RoutedEventArgs e) => ShowArtistTour(0);
+		private void ArtistTourBack_Click(object? sender, RoutedEventArgs e) => ShowArtistTour(_artistStep - 1);
+		private void ArtistTourNext_Click(object? sender, RoutedEventArgs e)
+		{
+			if(_artistStep + 1 < ArtistSteps.Length) ShowArtistTour(_artistStep + 1);
+			else ArtistTourClose_Click(sender, e);
+		}
+		private void ArtistTourClose_Click(object? sender, RoutedEventArgs e)
+		{
+			C<Border>("ArtistTourBubble").IsVisible = false;
+			_settings.ArtistTourSeen = true;
+			_settings.Save();
+		}
+
 		protected override void OnClosed(EventArgs e)
 		{
 			_animationTimer?.Stop();
 			_discoveryCancellation?.Cancel();
+			_player?.Dispose();
 			foreach(Bitmap bitmap in _bitmapCache.Values) {
 				bitmap.Dispose();
 			}
@@ -721,7 +715,6 @@ namespace Mesen.Windows
 			if(string.IsNullOrWhiteSpace(_romPath) || !File.Exists(_romPath)) {
 				ShowWorkspace("home");
 				SetStatus("Open a NES game to begin.");
-				UpdateHomeStats();
 				return;
 			}
 			if(string.IsNullOrWhiteSpace(_packFolder)) {
@@ -834,7 +827,7 @@ namespace Mesen.Windows
 			if(!string.IsNullOrWhiteSpace(renderShot)) {
 				//Keep a strong reference: a local DispatcherTimer can be collected before
 				//its first tick, which made the offscreen screenshot nondeterministic.
-				DispatcherTimer shotTimer = new() { Interval = TimeSpan.FromMilliseconds(3200) };
+				DispatcherTimer shotTimer = new() { Interval = TimeSpan.FromMilliseconds(int.TryParse(Option("shot-delay"), out int shotDelay) ? shotDelay : 3200) };
 				_renderShotTimer = shotTimer;
 				shotTimer.Tick += (_, _) => {
 					shotTimer.Stop();
@@ -854,6 +847,13 @@ namespace Mesen.Windows
 				shotTimer.Start();
 			}
 
+			if(args.Contains("--autoplay")) {
+				PlayerPlay_Click(null, new RoutedEventArgs());
+			}
+			if(args.Contains("--autorecord")) {
+				StartLiveCapture();
+				DispatcherTimer.RunOnce(() => _ = StopLiveCaptureAsync(), TimeSpan.FromSeconds(12));
+			}
 			if(args.Contains("--select-object")) {
 				SelectObject_Click(null, new RoutedEventArgs());
 			}
@@ -886,12 +886,79 @@ namespace Mesen.Windows
 			cleanTimer.Start();
 		}
 
+		private string _viewTarget = "";
+
+		/// <summary>
+		/// Clears everything that describes the previously opened game. Without this the export
+		/// destination of one game was reused for the next one and overwrote its pack.
+		/// </summary>
+		private void ResetViewsForNewTarget()
+		{
+			_exactExportDestination = "";
+			_exportOverwriteCheck.IsChecked = false;
+			_exportNameBox.Text = string.IsNullOrWhiteSpace(_romPath) ? "" : HdStudioExport.SanitizePackName(Path.GetFileNameWithoutExtension(_romPath));
+			_exportResultText.Text = "";
+
+			SetCaptureState("IDLE");
+			ResetCaptureCounters();
+			_discoveryStatusText.Text = "Choose a discovery mode and press Record.";
+			_discoverySessionList.ItemsSource = null;
+			_dockCaptureStatus.Text = "No capture running.";
+			_dockCaptureMode.Text = "\u2014";
+			_dockCaptureFrames.Text = "0";
+			_dockCaptureChunks.Text = "0";
+			_dockCaptureReason.Text = "\u2014";
+			_discoveryMetricsText.Text = "No discovery metrics yet.";
+
+			_validationText.Text = "";
+			_validationDetailsBox.Text = "";
+			_dockValidationHeadline.Text = "Not run";
+			_dockValidationHeadline.ClearValue(TextBlock.ForegroundProperty);
+			_dockValidationDetail.Text = "Build or Validate writes the compile result here.";
+
+			_verifyOriginalImage.Source = null;
+			_verifyHdImage.Source = null;
+			_verifySummaryText.Text = "";
+			_previewStatusText.Text = "Build and install the pack before launching.";
+			_previewStatusText.ClearValue(TextBlock.ForegroundProperty);
+			C<CheckBox>("ExportFailedGateCheck").IsChecked = false;
+
+			_undo.Clear();
+			_redo.Clear();
+			UpdateUndoButtons();
+		}
+
+		private void ResetCaptureCounters()
+		{
+			_capturePercentText.Text = "0%";
+			_captureFramesText.Text = "0";
+			_captureAssetsText.Text = "0";
+			_capturePatternsText.Text = "0";
+			_captureNewText.Text = "0";
+			_discoveryProgress.Value = 0;
+			_dockCaptureProgress.Value = 0;
+		}
+
 		private void RefreshFromDisk()
 		{
 			HashSet<string> previousIds = new(_allAssets.Select(a => a.Id), StringComparer.OrdinalIgnoreCase);
+			string target = _romPath + "|" + _packFolder;
+			if(!string.Equals(target, _viewTarget, StringComparison.OrdinalIgnoreCase)) {
+				if(_viewTarget.Length > 0) {
+					ResetViewsForNewTarget();
+					previousIds.Clear();
+				}
+				_viewTarget = target;
+			}
 			ReloadProject();
 			_catalog = HdStudioCatalog.Load(_packFolder);
 			_catalog.RomPath = _romPath;
+			_poseSearchIndex.Clear();
+			foreach(var asset in _catalog.Assets) {
+				_poseSearchIndex[asset] = string.Join(" ", asset.Name, asset.Label, asset.Id, asset.Source,
+					asset.Provenance, asset.Kind, asset.ParentId, asset.AnimationId, asset.GraphNode);
+			}
+			if(_activeWorkspace == "gallery") RefreshGallery(reset: true);
 			_allAssets.Clear();
 			_allAssets.AddRange(_catalog.Assets);
 			_newAssetIds.Clear();
@@ -904,14 +971,11 @@ namespace Mesen.Windows
 			}
 			_sharedRiskCache.Clear();
 			RefreshAssetRows();
-			RefreshSpriteGallery();
-			RefreshBackgroundRows();
 			RefreshReplacements();
 			RefreshAnimationList();
 			RefreshProjectSummary();
 			RefreshRecentProjects();
 			UpdateExportPaths();
-			UpdateHomeStats();
 			LoadLastVerifyImages();
 			LoadDiscoverySession();
 			UpdateStatusBar();
@@ -972,7 +1036,6 @@ namespace Mesen.Windows
 				$"ROM SHA1: {_project.RomSha1}\nMapper: {_project.Mapper} · {_project.ChrMode} · {_project.ChrBytes:N0} bytes\n" +
 				$"Scale: {_project.OutputScale}× · Replacements: {approved} approved, {drafts} draft\n" +
 				$"Project folder: {_project.ProjectFolder}";
-			_projectVersionText.Text = $"RetroArcDo HD Studio v{Version} · Original NES geometry preserved.";
 			UpdateStatusBar();
 		}
 
@@ -1007,7 +1070,6 @@ namespace Mesen.Windows
 			_selectedReplacement.UpdatedAtUtc = DateTime.UtcNow.ToString("O");
 			_project.Save(HdStudioProject.GetDefaultPath(_packFolder));
 			RefreshAssetRows();
-			RefreshSpriteGallery();
 			RefreshReplacements();
 			SetStatus("Replacement approved. Build to export it.");
 		}
@@ -1020,7 +1082,6 @@ namespace Mesen.Windows
 			_selectedReplacement.UpdatedAtUtc = DateTime.UtcNow.ToString("O");
 			_project.Save(HdStudioProject.GetDefaultPath(_packFolder));
 			RefreshAssetRows();
-			RefreshSpriteGallery();
 			RefreshReplacements();
 			SetStatus("Replacement moved to draft. It is no longer exported.");
 		}
@@ -1048,7 +1109,6 @@ namespace Mesen.Windows
 			_project.Replacements.Remove(removed);
 			_project.Save(HdStudioProject.GetDefaultPath(_packFolder));
 			RefreshAssetRows();
-			RefreshSpriteGallery();
 			RefreshReplacements();
 			Log("Removed replacement " + removed.AssetName + ".");
 			await BuildAsync("Rebuilding the pack without the removed replacement...");
@@ -1076,53 +1136,7 @@ namespace Mesen.Windows
 			_recentProjectsList.ItemsSource = rows;
 			_welcomeStatusText.Text = rows.Count == 0
 				? "No recent project yet. Open a NES game to create one."
-				: "Double-click a recent card to continue where you left off.";
-		}
-
-		private void UpdateHomeStats()
-		{
-			int approved = _project?.Replacements.Count(r => r.Approved) ?? 0;
-			int total = _catalog.Assets.Count;
-			bool verified = Directory.Exists(Path.Combine(_packFolder, HdStudioReport.StudioFolderName, "verify")) &&
-				Directory.EnumerateFiles(Path.Combine(_packFolder, HdStudioReport.StudioFolderName, "verify"), "frame_*_hd.png").Any();
-			_homeAssetStat.Text = total.ToString("N0");
-			_homeApprovedStat.Text = approved.ToString("N0");
-			_homeVerifiedStat.Text = verified ? "Verified" : (approved > 0 ? "Ready" : "Not verified");
-			_homeAssetDetail.Text = total == 0 ? "Open a game to build the catalog." : $"{_catalog.Assets.Count(a => a.Tiles.Count > 0):N0} with replaceable tiles";
-			_homeApprovedDetail.Text = _project == null ? "No project loaded." : $"{_project.Replacements.Count - approved:N0} drafts stay local";
-			_homeVerifiedDetail.Text = verified ? "Last real-emulator check passed." : "Verify compares gameplay state.";
-			if(_selectedAsset != null && string.IsNullOrWhiteSpace(_homePreviewCanvas.OriginalImagePath)) {
-				_homePreviewCanvas.Mode = HdStudioArtworkCanvas.CanvasMode.Original;
-				_homePreviewCanvas.OriginalImagePath = HdStudioCatalog.EnsureOriginalPreview(_catalog, _selectedAsset, _palette);
-			}
-			if(string.IsNullOrWhiteSpace(_homePreviewCanvas.SourceImagePath) && string.IsNullOrWhiteSpace(_homePreviewCanvas.OriginalImagePath)) {
-				UpdateHomeHeroFromRecent();
-			}
-		}
-
-		private void UpdateHomeHeroFromRecent()
-		{
-			foreach(string projectPath in _settings.RecentProjects) {
-				if(!File.Exists(projectPath)) continue;
-				try {
-					HdStudioProject project = HdStudioProject.Load(projectPath);
-					HdStudioReplacement? replacement = project.Replacements
-						.OrderByDescending(r => r.Approved)
-						.FirstOrDefault(r => File.Exists(project.ResolvePath(r.SourceImage)));
-					if(replacement == null) continue;
-					_homePreviewCanvas.Mode = HdStudioArtworkCanvas.CanvasMode.Replacement;
-					_homePreviewCanvas.SourceImagePath = project.ResolvePath(replacement.SourceImage);
-					_homePreviewCanvas.Settings = replacement.Settings;
-					_homePreviewCanvas.LogicalWidth = Math.Max(8, replacement.OriginalWidth);
-					_homePreviewCanvas.LogicalHeight = Math.Max(8, replacement.OriginalHeight);
-					_homePreviewCanvas.OutputScale = 4;
-					_homePreviewCanvas.InvalidateSettings();
-					return;
-				} catch {
-					//The hero preview is decorative; a missing recent project must not block
-					//the welcome screen.
-				}
-			}
+				: "Click a recent card to continue where you left off.";
 		}
 
 		private void ApplyAccessibleNames()
@@ -1143,14 +1157,7 @@ namespace Mesen.Windows
 		private void ApplyResponsiveToolbar()
 		{
 			double width = ClientSize.Width > 0 ? ClientSize.Width : Width;
-			bool compact = width < 1480;
-			C<TextBlock>("PreviewButtonText").IsVisible = !compact;
-			C<TextBlock>("BuildButtonText").IsVisible = !compact;
-			C<TextBlock>("ProjectText").IsVisible = width >= 1320;
-			C<TextBlock>("BrandSubtitle").IsVisible = width >= 1250;
-			C<StackPanel>("ProjectContextPanel").MaxWidth = compact ? 172 : 250;
-			C<TextBlock>("RomText").MaxWidth = compact ? 165 : 230;
-			C<StackPanel>("TopToolbar").Margin = compact ? new Thickness(8, 0, 0, 0) : new Thickness(18, 0, 0, 0);
+			C<TextBlock>("RomText").MaxWidth = width < 1480 ? 220 : 250;
 		}
 
 		private void UpdateStatusBar()
@@ -1181,27 +1188,28 @@ namespace Mesen.Windows
 		{
 			target = target switch {
 				"welcome" => "home",
+				"preview" => "export",
 				"workshop" => "artwork",
 				"project" or "build" => "settings",
 				_ => target
 			};
-			if(!new[] { "home", "discover", "sprites", "backgrounds", "animations", "artwork", "preview", "export", "library", "batch", "settings" }.Contains(target)) {
+			if(!new[] { "home", "discover", "animations", "gallery", "artwork", "export", "library", "batch", "settings" }.Contains(target)) {
 				target = "home";
 			}
 			_activeWorkspace = target;
+			if(target == "export" && _initialized) UpdateExportPaths();
 			_homePage.IsVisible = target == "home";
 			_discoveryPage.IsVisible = target == "discover";
-			_spritesPage.IsVisible = target == "sprites";
-			_backgroundsPage.IsVisible = target == "backgrounds";
 			_animationsPage.IsVisible = target == "animations";
+			C<Grid>("GalleryPage").IsVisible = target == "gallery";
+			if(target == "gallery") RefreshGallery(reset: true);
 			_artworkPage.IsVisible = target == "artwork";
-			_previewPage.IsVisible = target == "preview";
 			_exportPage.IsVisible = target == "export";
 			_libraryPage.IsVisible = target == "library";
 			_batchPage.IsVisible = target == "batch";
 			_settingsPage.IsVisible = target == "settings";
 
-			bool library = target is "artwork" or "sprites" or "backgrounds" or "animations";
+			bool library = target is "artwork" or "animations";
 			_assetLibraryPanel.IsVisible = library;
 			_inspectorPanel.IsVisible = library;
 			_assetSplitter.IsVisible = library;
@@ -1229,21 +1237,11 @@ namespace Mesen.Windows
 			if(target == "batch" && _batchRows.Count == 0) {
 				PopulateBatchRows();
 			}
-			if(target == "backgrounds" && !string.Equals(SelectedCategory(), "Backgrounds", StringComparison.OrdinalIgnoreCase)) {
-				SetCategoryFilterFor("Backgrounds");
-				RefreshAssetRows();
-			} else if(target == "animations" && !string.Equals(SelectedCategory(), "Animation frames", StringComparison.OrdinalIgnoreCase)) {
+			if(target == "animations" && !string.Equals(SelectedCategory(), "Animation frames", StringComparison.OrdinalIgnoreCase)) {
 				SetCategoryFilterFor("Animation frames");
 				RefreshAssetRows();
-			} else if(target == "sprites" && !string.Equals(SelectedCategory(), "Rendered metasprites", StringComparison.OrdinalIgnoreCase)) {
-				SetCategoryFilterFor("Rendered metasprites");
-				RefreshAssetRows();
-			}
-			if(target == "backgrounds" && _backgroundList.SelectedItem is HdStudioAssetRow selectedBackground) {
-				SelectBackground(selectedBackground.Asset);
-			} else if(target == "sprites" && _spriteGalleryList.SelectedItem is HdStudioAssetRow selectedSprite) {
-				SelectAsset(selectedSprite.Asset, navigate: false);
-			} else if(target == "animations" && _sequenceAsset != null) {
+						}
+			if(target == "animations" && _sequenceAsset != null) {
 				SelectAsset(RepresentativeAsset(_sequenceAsset), navigate: false);
 			}
 			UpdateStatusBar();
@@ -1251,7 +1249,7 @@ namespace Mesen.Windows
 
 		private void Navigate_Click(object? sender, RoutedEventArgs e)
 		{
-			ShowWorkspace((sender as Button)?.Tag?.ToString() ?? "home");
+			ShowWorkspace((sender as Control)?.Tag?.ToString() ?? "home");
 		}
 
 		//------------------------------------------------------------------ ROM library
@@ -1717,7 +1715,6 @@ namespace Mesen.Windows
 				_assetRows.Clear();
 				_assetList.ItemsSource = null;
 				_assetCountText.Text = "No catalog loaded";
-				_assetCountsDetailText.Text = "Raw patterns · compositions · animations · backgrounds · approved · verified";
 				return;
 			}
 			string search = _assetSearchBox.Text?.Trim() ?? "";
@@ -1740,7 +1737,8 @@ namespace Mesen.Windows
 			}
 			query = query.Where(a => MatchesStatusFilter(a, status));
 			List<HdStudioCatalogAsset> filtered = query
-				.OrderBy(a => a.Category)
+				.OrderBy(a => IsPose(a) ? 0 : 1) //whole poses first, single raw tiles last
+				.ThenBy(a => a.Category)
 				.ThenBy(a => a.Name, StringComparer.OrdinalIgnoreCase)
 				.ToList();
 			_filteredAssets.Clear();
@@ -1773,9 +1771,6 @@ namespace Mesen.Windows
 				string key = HdStudioCatalog.GetTileKey(t) + "|" + t.Palette.ToUpperInvariant();
 				return keyUsers.TryGetValue(key, out int users) && users > 1;
 			}));
-			_assetCountsDetailText.Text =
-				$"{rawPatterns:N0} raw · {compositions:N0} compositions · {sequences:N0} sequences · " +
-				$"{backgrounds:N0} backgrounds · {approved:N0} approved · {verified:N0} verified · {conflicts:N0} shared-key";
 			_loadMoreAssetsButton.IsVisible = filtered.Count > _assetRows.Count;
 			ApplyThumbnailSizeToRows();
 			if(_assetRows.Count > 0) {
@@ -1875,41 +1870,6 @@ namespace Mesen.Windows
 			};
 		}
 
-		private void RefreshSpriteGallery()
-		{
-			_spriteRows.Clear();
-			//The ListBox virtualizes its rows and thumbnails load lazily. Do not truncate the
-			//sprite library: every observed composition/animation frame must be reachable.
-			foreach(HdStudioCatalogAsset asset in _catalog.Assets
-				.Where(a => a.Category is "Objects" or "Rendered metasprites" || a.Kind == "animationFrame")
-				.OrderBy(a => a.Category).ThenBy(a => a.Name, StringComparer.OrdinalIgnoreCase)) {
-				_spriteRows.Add(CreateAssetRow(asset));
-			}
-			_spriteGalleryList.ItemsSource = _spriteRows.ToList();
-			if(_spriteRows.Count > 0) {
-				_spriteGalleryList.SelectedItem = _spriteRows.FirstOrDefault(r => string.Equals(r.Asset.Id, _selectedAsset?.Id, StringComparison.OrdinalIgnoreCase)) ?? _spriteRows[0];
-			}
-			TextBlock? title = C<TextBlock>("SpriteLibrarySubtitle");
-			if(title != null) {
-				title.Text = $"{_spriteRows.Count:N0} captured sprite compositions. Original OAM composition is reconstructed where possible.";
-			}
-		}
-
-		private void RefreshBackgroundRows()
-		{
-			_backgroundRows.Clear();
-			foreach(HdStudioCatalogAsset asset in _catalog.Assets
-				.Where(a => a.Category is "Backgrounds" or "Background tiles")
-				.OrderBy(a => a.Category).ThenBy(a => a.Name, StringComparer.OrdinalIgnoreCase)) {
-				_backgroundRows.Add(CreateAssetRow(asset));
-			}
-			_backgroundList.ItemsSource = _backgroundRows.ToList();
-			if(_backgroundRows.Count > 0) {
-				_backgroundList.SelectedItem = _backgroundRows.FirstOrDefault(r => string.Equals(r.Asset.Id, _backgroundAsset?.Id, StringComparison.OrdinalIgnoreCase)) ?? _backgroundRows[0];
-			}
-			_backgroundsSubtitle.Text = $"{_backgroundRows.Count:N0} background objects and tiles. 8×8 geometry preserved.";
-		}
-
 		private static string FriendlyCategory(HdStudioCatalogAsset asset)
 		{
 			return asset.Kind switch {
@@ -1931,25 +1891,9 @@ namespace Mesen.Windows
 
 		private void AssetList_SelectionChanged(object? sender, SelectionChangedEventArgs e)
 		{
-			if(_syncingSelection || _suppressAssetListSelection) return;
+			if(_syncingSelection) return;
 			if(_assetList.SelectedItem is HdStudioAssetRow row) {
 				SelectAsset(row.Asset);
-			}
-		}
-
-		private void SpriteGallery_SelectionChanged(object? sender, SelectionChangedEventArgs e)
-		{
-			if(_activeWorkspace is not ("sprites" or "artwork")) return;
-			if(_spriteGalleryList.SelectedItem is HdStudioAssetRow row) {
-				SelectAsset(row.Asset, navigate: false);
-			}
-		}
-
-		private void BackgroundList_SelectionChanged(object? sender, SelectionChangedEventArgs e)
-		{
-			if(_activeWorkspace is not ("backgrounds" or "artwork")) return;
-			if(_backgroundList.SelectedItem is HdStudioAssetRow row) {
-				SelectBackground(row.Asset);
 			}
 		}
 
@@ -2053,15 +1997,9 @@ namespace Mesen.Windows
 		private void ApplyThumbnailSizeToRows()
 		{
 			double size = Math.Clamp(_thumbnailSizeSlider.Value, 96, 200);
-			foreach(HdStudioAssetRow row in _assetRows.Concat(_spriteRows)) {
+			foreach(HdStudioAssetRow row in _assetRows) {
 				row.ThumbnailSize = size;
 			}
-		}
-
-		private void FilterSpriteShared_Click(object? sender, RoutedEventArgs e)
-		{
-			_statusFilterBox.SelectedItem = _statusFilterBox.Items.OfType<ComboBoxItem>().FirstOrDefault(i => (i.Content?.ToString() ?? "").StartsWith("Shared")) ?? _statusFilterBox.SelectedItem;
-			RefreshAssetRows();
 		}
 
 		private void OpenWorkshop_Click(object? sender, RoutedEventArgs e)
@@ -2116,10 +2054,6 @@ namespace Mesen.Windows
 				}
 			}
 			_assetList.SelectedItem = selectedRow;
-			HdStudioAssetRow? galleryRow = _spriteRows.FirstOrDefault(r => string.Equals(r.Asset.Id, effective.Id, StringComparison.OrdinalIgnoreCase));
-			if(galleryRow != null) _spriteGalleryList.SelectedItem = galleryRow;
-			HdStudioAssetRow? backgroundRow = _backgroundRows.FirstOrDefault(r => string.Equals(r.Asset.Id, effective.Id, StringComparison.OrdinalIgnoreCase));
-			if(backgroundRow != null) _backgroundList.SelectedItem = backgroundRow;
 			_syncingSelection = false;
 			if(_assetList.SelectedItem is HdStudioAssetRow chosenRow) {
 				Dispatcher.UIThread.Post(() => _assetList.ScrollIntoView(chosenRow), DispatcherPriority.Loaded);
@@ -2138,7 +2072,6 @@ namespace Mesen.Windows
 			FillInspector(effective, replacement);
 			FillEditor(effective, replacement);
 			UpdateWorkspaceHeader(effective);
-			UpdateHomePreview(effective);
 			UpdateConflictPanel(effective);
 			if(navigate && _activeWorkspace is "home" or "discover" or "preview" or "export" or "settings") {
 				//Selecting from the library only opens the editor when the user asked for it.
@@ -2239,8 +2172,6 @@ namespace Mesen.Windows
 
 		private void FillEditor(HdStudioCatalogAsset asset, HdStudioReplacement? replacement)
 		{
-			_workshopTitleText.Text = asset.Name;
-			_workshopSubtitleText.Text = $"{FriendlyCategory(asset)} · {asset.Width}×{asset.Height} NES pixels · {asset.Tiles.Count} tiles";
 			_originalSizeBadge.Text = $"{asset.Width}×{asset.Height}";
 			_replacementSizeBadge.Text = $"{asset.Width * CurrentScale()}×{asset.Height * CurrentScale()}";
 			_syncingEditor = true;
@@ -2256,22 +2187,7 @@ namespace Mesen.Windows
 			_originalCanvas.OriginalImagePath = HdStudioCatalog.EnsureOriginalPreview(_catalog, asset, _palette);
 			_originalCanvas.LogicalWidth = Math.Max(8, asset.Width);
 			_originalCanvas.LogicalHeight = Math.Max(8, asset.Height);
-			_homePreviewCanvas.OriginalImagePath = _originalCanvas.OriginalImagePath;
-			_homePreviewCanvas.LogicalWidth = _originalCanvas.LogicalWidth;
-			_homePreviewCanvas.LogicalHeight = _originalCanvas.LogicalHeight;
-			_homePreviewCanvas.Mode = HdStudioArtworkCanvas.CanvasMode.Original;
-			_homePreviewCanvas.InvalidateVisual();
 			_originalCanvas.InvalidateVisual();
-		}
-
-		private void UpdateHomePreview(HdStudioCatalogAsset asset)
-		{
-			_homePreviewCanvas.Mode = HdStudioArtworkCanvas.CanvasMode.Original;
-			_homePreviewCanvas.SourceImagePath = "";
-			_homePreviewCanvas.OriginalImagePath = HdStudioCatalog.EnsureOriginalPreview(_catalog, asset, _palette);
-			_homePreviewCanvas.LogicalWidth = Math.Max(8, asset.Width);
-			_homePreviewCanvas.LogicalHeight = Math.Max(8, asset.Height);
-			_homePreviewCanvas.InvalidateVisual();
 		}
 
 		private void RefreshEditorCanvases()
@@ -2283,15 +2199,11 @@ namespace Mesen.Windows
 			_originalCanvas.LogicalWidth = width;
 			_originalCanvas.LogicalHeight = height;
 			_originalCanvas.OriginalImagePath = HdStudioCatalog.EnsureOriginalPreview(_catalog, _selectedAsset, _palette);
-			_originalCanvas.ShowTileGrid = _showGridCheck.IsChecked == true;
-			_originalCanvas.ShowCheckerboard = _showCheckerCheck.IsChecked == true;
 			_replacementCanvas.LogicalWidth = width;
 			_replacementCanvas.LogicalHeight = height;
 			_replacementCanvas.OutputScale = scale;
 			_replacementCanvas.SourceImagePath = _editSourcePath;
 			_replacementCanvas.Settings = _editSettings;
-			_replacementCanvas.ShowTileGrid = _showGridCheck.IsChecked == true;
-			_replacementCanvas.ShowCheckerboard = _showCheckerCheck.IsChecked == true;
 			_replacementCanvas.CropMode = _tool == "crop";
 			_replacementCanvas.InvalidateSettings();
 			_originalCanvas.OutputScale = scale;
@@ -2345,8 +2257,6 @@ namespace Mesen.Windows
 			_syncingEditor = true;
 			_extraConditionBox.Text = _editSettings.ExtraCondition;
 			_syncingEditor = false;
-			_showGridCheck.IsChecked = _replacementCanvas.ShowTileGrid;
-			_showCheckerCheck.IsChecked = _replacementCanvas.ShowCheckerboard;
 			_checkerToggleCheck.IsChecked = _replacementCanvas.ShowCheckerboard;
 		}
 
@@ -2365,32 +2275,6 @@ namespace Mesen.Windows
 			_editSettings.MatchBackgroundPriority = _matchBgPriorityCheck.IsChecked == true;
 			_editSettings.ExtraCondition = _extraConditionBox.Text?.Trim() ?? "";
 			_sourcePathBox.Text = _editSourcePath;
-		}
-
-		private void SelectBackground(HdStudioCatalogAsset asset)
-		{
-			_backgroundAsset = asset;
-			_suppressAssetListSelection = true;
-			SelectAsset(asset, navigate: false);
-			_syncingSelection = true;
-			_assetList.SelectedItem = _assetRows.FirstOrDefault(r => string.Equals(r.Asset.Id, asset.Id, StringComparison.OrdinalIgnoreCase));
-			_syncingSelection = false;
-			Dispatcher.UIThread.Post(() => _suppressAssetListSelection = false, DispatcherPriority.Background);
-			string image = HdStudioCatalog.EnsureOriginalPreview(_catalog, asset, _palette);
-			ShowBitmap(_backgroundPreview, image);
-			_backgroundInfoText.Text = $"{asset.Name} · {asset.Width}×{asset.Height} NES pixels · {asset.Tiles.Count} tiles";
-			_backgroundGridLabel.Text = $"{Math.Max(1, asset.Width / 8)}×{Math.Max(1, asset.Height / 8)} tile grid";
-		}
-
-		private void OpenBackground_Click(object? sender, RoutedEventArgs e)
-		{
-			HdStudioCatalogAsset? asset = _backgroundAsset ?? _backgroundRows.FirstOrDefault()?.Asset;
-			if(asset == null) {
-				SetStatus("Select a background object first.");
-				return;
-			}
-			SelectAsset(asset);
-			ShowWorkspace("artwork");
 		}
 
 		private void UpdateConflictPanel(HdStudioCatalogAsset asset)
@@ -2520,21 +2404,9 @@ namespace Mesen.Windows
 			RefreshEditorCanvases();
 		}
 
-		private void ShowGrid_Click(object? sender, RoutedEventArgs e)
-		{
-			bool show = _showGridCheck.IsChecked == true;
-			_originalCanvas.ShowTileGrid = show;
-			_replacementCanvas.ShowTileGrid = show;
-			_gridToggleButton.Classes.Set("active", show);
-			RefreshEditorCanvases();
-		}
-
 		private void ShowChecker_Click(object? sender, RoutedEventArgs e)
 		{
-			bool show = ReferenceEquals(sender, _showCheckerCheck)
-				? _showCheckerCheck.IsChecked == true
-				: _checkerToggleCheck.IsChecked == true;
-			_showCheckerCheck.IsChecked = show;
+			bool show = _checkerToggleCheck.IsChecked == true;
 			_checkerToggleCheck.IsChecked = show;
 			_originalCanvas.ShowCheckerboard = show;
 			_replacementCanvas.ShowCheckerboard = show;
@@ -2696,7 +2568,6 @@ namespace Mesen.Windows
 			_project.Save(HdStudioProject.GetDefaultPath(_packFolder));
 			_dirty = false;
 			RefreshAssetRows();
-			RefreshSpriteGallery();
 			RefreshReplacements();
 			UpdateStatusBar();
 			SetStatus("Draft saved. It is not exported until approved.");
@@ -2723,7 +2594,6 @@ namespace Mesen.Windows
 			_project.Save(HdStudioProject.GetDefaultPath(_packFolder));
 			_dirty = false;
 			RefreshAssetRows();
-			RefreshSpriteGallery();
 			RefreshReplacements();
 			UpdateStatusBar();
 			await BuildAsync("Building the standard pack...");
@@ -2738,9 +2608,10 @@ namespace Mesen.Windows
 				SetCompileResult(result);
 				RefreshReplacements();
 				RefreshProjectSummary();
-				UpdateHomeStats();
-				SetStatus(result.Success ? $"Build OK: {result.CompiledReplacements} replacements, {result.TileEntries} tile entries." : "Build failed; see Validation.");
-				if(!result.Success) ShowBottomTab("validation");
+				bool empty = result.Success && result.PackTiles == 0;
+				SetStatus(empty ? "The pack is empty: no tiles. See Validation."
+					: result.Success ? $"Build OK: {result.CompiledReplacements} replacements, {result.PackTiles:N0} tiles in pack." : "Build failed; see Validation.");
+				if(!result.Success || empty) ShowBottomTab("validation");
 			});
 		}
 
@@ -2749,18 +2620,19 @@ namespace Mesen.Windows
 			string text = FormatCompileResult(result);
 			_validationText.Text = text;
 			_validationDetailsBox.Text = text;
-			_dockValidationHeadline.Text = result.Success ? "Build succeeded" : "Build failed";
+			bool empty = result.Success && result.PackTiles == 0;
+			_dockValidationHeadline.Text = empty ? "Empty pack" : result.Success ? "Build succeeded" : "Build failed";
 			_dockValidationDetail.Text = result.Success
-				? $"{result.CompiledReplacements} replacements · {result.TileEntries:N0} tile entries · {result.Images:N0} images"
+				? empty ? "The pack has no tiles and would change nothing. Run Discovery first; if it finds no graphics, this game or mapper is not supported."
+				: $"{result.CompiledReplacements} replacements · {result.TileEntries:N0} authored tile entries · {result.PackTiles:N0} tiles in pack · {result.Images:N0} images"
 				: (result.Errors.FirstOrDefault() ?? "See the validation log.");
-			_dockValidationHeadline.Foreground = result.Success ? Brush("StudioSuccessBrush") : Brush("StudioErrorBrush");
-			_exportSummaryValidation.Text = result.Success ? "Validation: passed on build" : "Validation: errors — review before export";
+			_dockValidationHeadline.Foreground = result.Success && !empty ? Brush("StudioSuccessBrush") : Brush("StudioErrorBrush");
 		}
 
 		private static string FormatCompileResult(HdStudioCompileResult result)
 		{
 			System.Text.StringBuilder sb = new();
-			sb.AppendLine(result.Success ? "Build succeeded." : "Build failed.");
+			sb.AppendLine(!result.Success ? "Build failed." : result.PackTiles == 0 ? "Empty pack: it has no tiles and would change nothing." : "Build succeeded.");
 			sb.AppendLine($"Replacements: {result.CompiledReplacements} compiled, {result.SkippedReplacements} skipped");
 			sb.AppendLine($"Tile entries: {result.TileEntries:N0}");
 			sb.AppendLine($"Images in hires.txt: {result.Images:N0}");
@@ -2840,8 +2712,6 @@ namespace Mesen.Windows
 			_editSettings = CloneSettings(snapshot.Settings);
 			_editSourcePath = snapshot.SourcePath;
 			RefreshAssetRows();
-			RefreshSpriteGallery();
-			RefreshBackgroundRows();
 			RefreshReplacements();
 			RefreshAnimationList();
 			RefreshProjectSummary();
@@ -2929,7 +2799,6 @@ namespace Mesen.Windows
 				HdStudioCatalogAsset? selected = _animationRows.FirstOrDefault(a => string.Equals(a.Id, _sequenceAsset?.Id, StringComparison.OrdinalIgnoreCase));
 				_animationList.SelectedIndex = selected == null ? 0 : _animationRows.IndexOf(selected);
 			}
-			_animationSubtitle.Text = $"{_animationRows.Count:N0} captured sequence and frame records. Original frame order and timing are preserved.";
 			EnsureAnimationTimeline();
 		}
 
@@ -3080,7 +2949,6 @@ namespace Mesen.Windows
 			replacement.UpdatedAtUtc = DateTime.UtcNow.ToString("O");
 			_project.Save(HdStudioProject.GetDefaultPath(_packFolder));
 			RefreshAssetRows();
-			RefreshSpriteGallery();
 			RefreshReplacements();
 			BuildAnimationTimeline(_sequenceAsset ?? _frameAsset);
 			SetStatus("Frame approved.");
@@ -3097,7 +2965,6 @@ namespace Mesen.Windows
 			if(replacement != null) replacement.Locked = !locked;
 			_project.Save(HdStudioProject.GetDefaultPath(_packFolder));
 			RefreshAssetRows();
-			RefreshSpriteGallery();
 			BuildAnimationTimeline(_sequenceAsset ?? _frameAsset);
 			SetStatus(locked ? "Frame unlocked." : "Frame locked.");
 		}
@@ -3109,31 +2976,25 @@ namespace Mesen.Windows
 
 		//------------------------------------------------------------------ discovery
 
-		private async void Record_Click(object? sender, RoutedEventArgs e)
+		//Record always means "record what I play". Automatic scans have their own button.
+		private void Record_Click(object? sender, RoutedEventArgs e)
 		{
-			if(_liveSession != null) {
-				if(_liveSession.Paused) {
-					ResumeLiveCapture();
-				} else {
-					SetStatus("Live capture is already recording.");
-				}
-				return;
+			if(_liveSession == null) {
+				StartLiveCapture();
+			} else if(_liveSession.Paused) {
+				ResumeLiveCapture();
+			} else {
+				SetStatus("Already recording.");
 			}
-			if(_capturePaused && !_captureActive) {
-				await StartDiscoveryAsync(resume: true);
-				return;
-			}
-			await StartDiscoveryAsync(resume: _capturePaused);
 		}
 
 		private string SelectedDiscoveryMode()
 		{
 			return _discoveryModeBox.SelectedIndex switch {
-				0 => HdStudioDiscoveryModes.Live,
-				1 => HdStudioDiscoveryModes.Quick,
-				2 => HdStudioDiscoveryModes.Deep,
-				3 => HdStudioDiscoveryModes.Replay,
-				4 => HdStudioDiscoveryModes.Assisted,
+				0 => HdStudioDiscoveryModes.Quick,
+				1 => HdStudioDiscoveryModes.Deep,
+				2 => HdStudioDiscoveryModes.Replay,
+				3 => HdStudioDiscoveryModes.Assisted,
 				_ => HdStudioDiscoveryModes.Deep
 			};
 		}
@@ -3175,6 +3036,7 @@ namespace Mesen.Windows
 
 			_captureActive = true;
 			_capturePaused = false;
+			ResetCaptureCounters();
 			SetCaptureState("RECORDING");
 			_discoverStartButton.IsEnabled = false;
 			_discoverCancelButton.IsEnabled = true;
@@ -3184,6 +3046,8 @@ namespace Mesen.Windows
 			SetStatus(HdStudioDiscoveryModes.DisplayName(mode) + " running...");
 			Progress<HdStudioDiscoveryProgress> progress = new(p => {
 				_discoveryProgress.Value = p.RequestedFrames > 0 ? Math.Clamp(100.0 * p.FramesCaptured / p.RequestedFrames, 0, 100) : 0;
+				_capturePercentText.Text = _discoveryProgress.Value.ToString("0") + "%";
+				_captureFramesText.Text = p.FramesCaptured.ToString("N0");
 				_discoveryStatusText.Text = p.Message;
 				_dockCaptureProgress.Value = _discoveryProgress.Value;
 				_dockCaptureStatus.Text = p.Message;
@@ -3192,8 +3056,9 @@ namespace Mesen.Windows
 				HdStudioDiscoveryResult result = await Task.Run(() => HdStudioDiscovery.RunAsync(_project, options, Log, progress, _discoveryCancellation.Token));
 				foreach(string error in result.Errors) Log("Discovery error: " + error);
 				RefreshFromDisk();
-				ShowDiscoverySession(result.Session, result.StopReason);
 				SetCaptureState(result.Success ? "COMPLETE" : "IDLE");
+				ShowDiscoverySession(result.Session, result.StopReason);
+				if(result.Success && _activeWorkspace == "discover" && _catalog.Assets.Any(IsPose)) ShowWorkspace("gallery");
 				_capturePaused = false;
 				SetStatus(result.Success
 					? $"Discovery stopped: {result.StopReason} after {result.Session.FramesCaptured:N0} frames."
@@ -3227,10 +3092,10 @@ namespace Mesen.Windows
 
 		//------------------------------------------------------------------ live capture
 
-		private void StartLiveCapture()
+		private async void StartLiveCapture()
 		{
 			if(_project == null || string.IsNullOrWhiteSpace(_romPath)) {
-				SetStatus("Open a ROM first, start playing in Mesen, then press Record.");
+				SetStatus("Open a game first, then press Record.");
 				return;
 			}
 			try {
@@ -3240,6 +3105,14 @@ namespace Mesen.Windows
 					3 => HdStudioSamplingModes.SingleFrame,
 					_ => HdStudioSamplingModes.Balanced
 				};
+				//Recording always uses the original graphics, in the Studio's own game view.
+				ShowWorkspace("discover");
+				if((!PlayerHasCurrentRom || Player.HdPackActive) && !await LoadPlayerAsync(false)) return;
+				if(_liveSession != null) return;
+				EmuApi.Resume();
+				ShowPlayer(true);
+				Focus();
+				C<Button>("PlayButton").Content = "\u23F8 Pause game";
 				_liveSession = HdStudioLiveCapture.Start(_project, samplingMode, Log);
 				_pausedLiveFrame = null;
 				_captureActive = true;
@@ -3254,12 +3127,12 @@ namespace Mesen.Windows
 				_liveTimer.Tick += (_, _) => UpdateLiveCaptureStatus();
 				_liveTimer.Start();
 				ShowWorkspace("discover");
-				_discoveryStatusText.Text = "Live capture is recording the real emulator frames. Play normally in the Mesen window.";
+				_discoveryStatusText.Text = "Recording the frames you play in the game view.";
 				_gameplayHintText.Text = "Live: play the game, then press Pause capture to select an object in the frozen frame.";
 				_dockCaptureMode.Text = "Live gameplay";
 				_dockCaptureStatus.Text = "Live capture recording";
 				Log("Live capture: session started.");
-				SetStatus("Live capture running. Play the game normally in Mesen.");
+				SetStatus("Recording. Play the game, then pause or stop the recording.");
 			} catch(Exception ex) {
 				_liveSession = null;
 				SetCaptureState("IDLE");
@@ -3377,28 +3250,35 @@ namespace Mesen.Windows
 			await Task.Delay(800);
 			UpdateLiveCaptureStatus();
 			LoadLivePauseFrame();
+			if(_liveSession?.Paused == true) EmuApi.Pause();
 		}
 
 		private void ResumeLiveCapture()
 		{
 			if(_liveSession == null) return;
+			EmuApi.Resume();
+			ShowPlayer(true);
+			Focus();
 			HdStudioLiveCapture.SendCommand(_liveSession, "resume");
 			_capturePaused = false;
 			_pausedLiveFrame = null;
 			_gameplayCanvas.PickMode = false;
 			_gameplayCanvas.HardwareBoxes.Clear();
 			SetCaptureState("LIVE");
-			SetStatus("Live capture resumed. Continue playing in Mesen.");
+			SetStatus("Recording again.");
 		}
 
 		private async Task StopLiveCaptureAsync()
 		{
 			if(_liveSession == null) return;
+			EmuApi.Resume(); //the capture script only reads commands while frames run
 			HdStudioLiveCapture.SendCommand(_liveSession, "pause");
 			await Task.Delay(700);
 			HdStudioLiveCapture.SendCommand(_liveSession, "stop");
 			await Task.Delay(900);
 			HdStudioLiveCapture.Remove(_liveSession);
+			EmuApi.Pause();
+			C<Button>("PlayButton").Content = "\u25B6 Play";
 			_liveTimer?.Stop();
 			_liveTimer = null;
 			_liveSession = null;
@@ -3434,6 +3314,7 @@ namespace Mesen.Windows
 				_gameplayCanvas.Reload();
 				ShowBitmap(_verifyOriginalImage, _pausedLiveFrame.ScreenshotPath);
 			}
+			ShowPlayer(false);
 			_gameplayCanvas.SelectMode = true;
 			_gameplayCanvas.PickMode = true;
 			_gameplayCanvas.ClearSelection();
@@ -3569,8 +3450,6 @@ namespace Mesen.Windows
 			_selectedAsset.CustomCategory = category;
 			bool persisted = HdStudioPicking.RenamePickedAsset(_packFolder, _selectedAsset.Id, name, category, Log);
 			RefreshAssetRows();
-			RefreshSpriteGallery();
-			RefreshBackgroundRows();
 			SelectAsset(_selectedAsset, navigate: false);
 			SetStatus(persisted
 				? $"Saved metadata for {name}."
@@ -3737,8 +3616,8 @@ namespace Mesen.Windows
 			try {
 				HdStudioDiscoverySession? session = HdStudioDiscoverySession.Load(_packFolder);
 				if(session != null) {
+					SetCaptureState(session.StopReason == "cancelled" ? "PAUSED" : session.FramesCaptured == 0 || session.StopReason == "error" ? "IDLE" : "COMPLETE");
 					ShowDiscoverySession(session, session.StopReason);
-					SetCaptureState(session.StopReason == "cancelled" ? "PAUSED" : "COMPLETE");
 				}
 			} catch { }
 		}
@@ -3763,6 +3642,7 @@ namespace Mesen.Windows
 				string? original = Directory.Exists(verify) ? Directory.GetFiles(verify, "frame_*_original.png").OrderBy(f => f).LastOrDefault() : null;
 				string? hd = Directory.Exists(verify) ? Directory.GetFiles(verify, "frame_*_hd.png").OrderBy(f => f).LastOrDefault() : null;
 				if(original != null) {
+					ShowPlayer(false);
 					_gameplayCanvas.FramePath = original;
 					_gameplayCanvas.Reload();
 					ShowBitmap(_verifyOriginalImage, original);
@@ -3960,8 +3840,6 @@ namespace Mesen.Windows
 		private void UpdateExportPaths()
 		{
 			string projectFolder = string.IsNullOrWhiteSpace(_packFolder) ? "" : Path.Combine(_packFolder, HdStudioReport.StudioFolderName);
-			_exportProjectFolderText.Text = string.IsNullOrWhiteSpace(projectFolder) ? "No project folder loaded." : projectFolder;
-			_exportCurrentPackText.Text = string.IsNullOrWhiteSpace(_packFolder) ? "No pack folder loaded." : _packFolder;
 			if(string.IsNullOrWhiteSpace(_exportNameBox.Text) && !string.IsNullOrWhiteSpace(_romPath)) {
 				_exportNameBox.Text = HdStudioExport.SanitizePackName(Path.GetFileNameWithoutExtension(_romPath));
 			}
@@ -3973,11 +3851,8 @@ namespace Mesen.Windows
 			_exportDestinationHint.Text = string.Equals(root.TrimEnd('\\', '/'), HdStudioExport.GetDefaultExportRoot().TrimEnd('\\', '/'), StringComparison.OrdinalIgnoreCase)
 				? "Default destination: Documents\\RetroArcDo HD Studio\\Exports"
 				: "Custom destination — remembered for the next export.";
-			_exportSummaryPackName.Text = name;
-			_exportSummaryDestination.Text = destination;
-			_exportSummaryApproved.Text = (_project?.Replacements.Count(r => r.Approved) ?? 0) + " approved replacements";
-			_exportSummaryScale.Text = "Output scale: " + CurrentScale() + "×";
-			_exportSummaryFiles.Text = "Files are counted after a successful export.";
+			HdStudioStockGate gate = _project == null ? new HdStudioStockGate() : HdStudioStockGate.Load(_project);
+			C<CheckBox>("ExportFailedGateCheck").IsVisible = gate.Status == HdStudioStockGate.Failed;
 		}
 
 		private async void BrowseExportRoot_Click(object? sender, RoutedEventArgs e)
@@ -4041,6 +3916,13 @@ namespace Mesen.Windows
 				SetStatus("Open a project before exporting.");
 				return;
 			}
+			HdStudioStockGate gate = HdStudioStockGate.Load(_project);
+			if(gate.Status == HdStudioStockGate.Failed && C<CheckBox>("ExportFailedGateCheck").IsChecked != true) {
+				UpdateExportPaths();
+				_exportResultText.Text = "Not exported. " + gate.Describe() + "\nTick \"Export although the stock check failed\" to export anyway.";
+				SetStatus("Not exported: the stock check failed.");
+				return;
+			}
 			await RunBusy("Exporting a validated HD pack...", async () => {
 				string destination = ExportDestination();
 				HdStudioExportOptions options = new() {
@@ -4052,7 +3934,6 @@ namespace Mesen.Windows
 				};
 				HdStudioExportResult result = await Task.Run(() => HdStudioExport.Export(_project, options, Log));
 				_exportResultText.Text = FormatExportResult(result);
-				SetExportSummary(result);
 				if(result.Success) {
 					_lastExportFolder = result.FinalFolder;
 					_settings.ExportRoot = _exportRootBox.Text?.Trim() ?? "";
@@ -4064,7 +3945,6 @@ namespace Mesen.Windows
 					if(zip) {
 						string zipPath = ExportZipFile(result.FinalFolder);
 						_exportResultText.Text += "\nZIP: " + zipPath;
-						_exportSummaryFiles.Text = (result.Files).ToString("N0") + " files · ZIP " + new FileInfo(zipPath).Length.ToString("N0") + " bytes";
 					}
 					SetStatus("Export completed: " + result.FinalFolder);
 				} else {
@@ -4072,16 +3952,6 @@ namespace Mesen.Windows
 					ShowBottomTab("validation");
 				}
 			});
-		}
-
-		private void SetExportSummary(HdStudioExportResult result)
-		{
-			_exportSummaryPackName.Text = string.IsNullOrWhiteSpace(result.FinalFolder) ? "Export" : Path.GetFileName(result.FinalFolder);
-			_exportSummaryApproved.Text = result.Replacements.ToString("N0") + " approved replacements";
-			_exportSummaryScale.Text = "Output scale: " + CurrentScale() + "×";
-			_exportSummaryValidation.Text = result.Success ? "Validation: passed" : "Validation: failed — " + (result.Errors.FirstOrDefault() ?? "see details");
-			_exportSummaryFiles.Text = $"{result.Files:N0} files · {result.Images:N0} images · {result.TileEntries:N0} tile entries · {result.Bytes:N0} bytes";
-			_exportSummaryDestination.Text = result.FinalFolder;
 		}
 
 		private string ExportZipFile(string folder)
@@ -4210,11 +4080,16 @@ namespace Mesen.Windows
 				_verifySummaryText.Text = File.Exists(html)
 					? "Verification page: " + html + "\nExit code: " + code + ". The page compares identical deterministic frames and reports gameplay-state hashes."
 					: "Verification did not produce a report (exit code " + code + "). See the console.";
-				_previewStatusText.Text = code == 0 ? "HD Pack active and deterministic gameplay state comparison completed." : "Verification reported a problem. See the report and console.";
+				_previewStatusText.Text = "Checking the picture in stock Mesen. This can take a few minutes...";
+				SetStatus("Checking the picture in stock Mesen...");
+				HdStudioProject project = _project;
+				HdStudioStockGate gate = await Task.Run(() => HdStudioStockGate.Run(project, Log));
+				_previewStatusText.Text = gate.Describe() + (code == 0 ? "" : " The renderer comparison also reported a problem.");
+				_previewStatusText.Foreground = Brush(gate.Status == HdStudioStockGate.Passed ? "StudioSuccessBrush"
+					: gate.Status == HdStudioStockGate.Failed ? "StudioErrorBrush" : "StudioWarningBrush");
 				RefreshAssetRows();
-				RefreshSpriteGallery();
-				UpdateHomeStats();
-				SetStatus(code == 0 ? "Verification completed." : "Verification reported a problem.");
+				UpdateExportPaths();
+				SetStatus(gate.Describe());
 			});
 		}
 
@@ -4401,6 +4276,13 @@ namespace Mesen.Windows
 
 		private void OpenRomPath(string path)
 		{
+			if(_liveSession != null) {
+				SetStatus("Stop the recording before opening another game.");
+				return;
+			}
+			_player?.Stop();
+			ShowPlayer(false);
+			C<Button>("PlayButton").Content = "\u25B6 Play";
 			_romPath = path;
 			_packFolder = Path.Combine(ConfigManager.HdPackFolder, Path.GetFileNameWithoutExtension(path));
 			_palette = ConfigManager.Config.Nes.UserPalette;
@@ -4669,7 +4551,6 @@ namespace Mesen.Windows
 			}
 			_project.Save(HdStudioProject.GetDefaultPath(_packFolder));
 			RefreshAssetRows();
-			RefreshSpriteGallery();
 			RefreshReplacements();
 			BuildAnimationTimeline(_sequenceAsset);
 			_sliceStatusText.Text = $"Assigned {assigned} sliced frame(s) as drafts.";
@@ -4677,13 +4558,6 @@ namespace Mesen.Windows
 		}
 
 		//------------------------------------------------------------------ settings actions
-
-		private void Theme_SelectionChanged(object? sender, SelectionChangedEventArgs e)
-		{
-			if(!_initialized) return;
-			_settings.Theme = "dark";
-			SetStatus("Dark appearance is the validated theme for v0.6 Alpha.");
-		}
 
 
 		private void DefaultGrid_Click(object? sender, RoutedEventArgs e)
@@ -4702,6 +4576,203 @@ namespace Mesen.Windows
 			RefreshEditorCanvases();
 		}
 
+		//------------------------------------------------------------------ embedded player
+
+		private HdStudioPlayer? _player;
+
+		private HdStudioPlayer Player => _player ??= new HdStudioPlayer(C<Mesen.Controls.SoftwareRendererView>("PlayerView"));
+
+		/// <summary>Shows the running game (true) or the frozen frame used for object picking (false).</summary>
+		private void ShowPlayer(bool live)
+		{
+			C<Border>("PlayerHost").IsVisible = live;
+		}
+
+		private async Task<bool> LoadPlayerAsync(bool hdPack)
+		{
+			if(string.IsNullOrWhiteSpace(_romPath) || !File.Exists(_romPath)) {
+				SetStatus("Open a game first.");
+				return false;
+			}
+			try {
+				if(!await Player.LoadAsync(TryGetPlatformHandle()?.Handle ?? IntPtr.Zero, _romPath, hdPack)) {
+					SetStatus("Mesen could not load this ROM.");
+					return false;
+				}
+			} catch(Exception ex) {
+				SetStatus("The game view could not start: " + ex.Message);
+				Log("ERROR: player: " + ex);
+				return false;
+			}
+			C<CheckBox>("PlayerHdCheck").IsChecked = hdPack;
+			ShowPlayer(true);
+			Focus();
+			return true;
+		}
+
+		private bool PlayerHasCurrentRom => _player != null && _player.IsLoaded &&
+			string.Equals(_player.RomPath, _romPath, StringComparison.OrdinalIgnoreCase);
+
+		private async void PlayerPlay_Click(object? sender, RoutedEventArgs e)
+		{
+			if(!PlayerHasCurrentRom) {
+				if(await LoadPlayerAsync(C<CheckBox>("PlayerHdCheck").IsChecked == true)) {
+					C<Button>("PlayButton").Content = "\u23F8 Pause game";
+					C<TextBlock>("GameplayHintText").Text = "Playing. Controls are the ones set up in Mesen. Press Record to collect graphics.";
+				}
+				return;
+			}
+			ShowPlayer(true);
+			Player.TogglePause();
+			C<Button>("PlayButton").Content = Player.IsPaused ? "\u25B6 Play" : "\u23F8 Pause game";
+			C<TextBlock>("GameplayHintText").Text = Player.IsPaused ? "Game paused." : "Playing.";
+			Focus();
+		}
+
+		private async void PlayerHd_Click(object? sender, RoutedEventArgs e)
+		{
+			if(_liveSession != null) {
+				C<CheckBox>("PlayerHdCheck").IsChecked = false;
+				SetStatus("Recording always shows the original graphics. Stop recording to preview the HD pack.");
+				return;
+			}
+			if(!PlayerHasCurrentRom) return;
+			bool hd = C<CheckBox>("PlayerHdCheck").IsChecked == true;
+			if(hd) InstallCurrentPack();
+			await LoadPlayerAsync(hd);
+		}
+
+		private void Player_Key(KeyEventArgs e, bool pressed)
+		{
+			if(!PlayerHasCurrentRom || !C<Border>("PlayerHost").IsVisible || _activeWorkspace != "discover") return;
+			if(e.Source is TextBox || e.KeyModifiers.HasFlag(KeyModifiers.Control) || e.Key == Key.None) return;
+			InputApi.SetKeyState(e.GetKeyCode(), pressed);
+			e.Handled = true;
+		}
+
+		private void Exit_Click(object? sender, RoutedEventArgs e) => Close();
+
+		//------------------------------------------------------------------ before / after
+
+		private static bool IsPose(HdStudioCatalogAsset asset) => asset.Kind is "metasprite" or "animationFrame" or "semanticObject" or "pickedObject" or "manualComposition";
+
+		private int _galleryLimit = 60;
+		private readonly Dictionary<HdStudioCatalogAsset, string> _poseSearchIndex = new();
+
+		private void PoseSearch_Changed(object? sender, TextChangedEventArgs e)
+		{
+			if(_initialized && _activeWorkspace == "gallery") RefreshGallery(reset: true);
+		}
+
+		private void RefreshGallery(bool reset)
+		{
+			if(reset) _galleryLimit = 60;
+			bool backgrounds = C<CheckBox>("GalleryBackgroundsCheck").IsChecked == true;
+			bool edited = C<CheckBox>("GalleryEditedCheck").IsChecked == true;
+			HashSet<string> replaced = new(_project?.Replacements.Select(r => r.AssetId) ?? Enumerable.Empty<string>(), StringComparer.OrdinalIgnoreCase);
+			string[] terms = (C<TextBox>("PoseSearchBox").Text ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
+			List<HdStudioCatalogAsset> objects = _catalog.Assets
+				.Where(a => replaced.Contains(a.Id) || IsPose(a)
+					|| (backgrounds && a.Kind is "backgroundBlock" or "pickedBackground"))
+				.Where(a => terms.All(term => _poseSearchIndex.TryGetValue(a, out string? entry)
+					&& entry.Contains(term, StringComparison.OrdinalIgnoreCase)))
+				.Where(a => !edited || replaced.Contains(a.Id))
+				.OrderByDescending(a => replaced.Contains(a.Id))
+				.ThenBy(a => a.Tiles.Count > 16) //very large groups are usually overlapping objects
+				.ThenByDescending(a => a.Tiles.Count)
+				.ToList();
+			//The same picture is captured many times during play. Show it once with a count;
+			//replaced poses are never folded away.
+			bool group = C<CheckBox>("GalleryGroupCheck").IsChecked == true;
+			var groups = objects
+				.GroupBy(a => group && !replaced.Contains(a.Id) ? PoseSignature(a) : "id:" + a.Id)
+				.Select(g => (Asset: g.First(), Count: g.Count()))
+				.ToList();
+			C<ListBox>("GalleryList").ItemsSource = groups.Take(_galleryLimit).Select(g => {
+				HdStudioAssetRow row = CreateAssetRow(g.Asset);
+				row.Variants = g.Count;
+				return row;
+			}).ToList();
+			C<TextBlock>("GalleryCountText").Text = $"{Math.Min(_galleryLimit, groups.Count):N0} of {groups.Count:N0}";
+			C<Button>("GalleryMoreButton").IsVisible = groups.Count > _galleryLimit;
+		}
+
+		/// <summary>Identity of what a pose looks like: tiles, colours, flips and relative layout.</summary>
+		private static string PoseSignature(HdStudioCatalogAsset asset)
+		{
+			if(asset.Tiles.Count == 0) {
+				return "id:" + asset.Id;
+			}
+			int left = asset.Tiles.Min(t => t.X), top = asset.Tiles.Min(t => t.Y);
+			return string.Join(";", asset.Tiles
+				.Select(t => $"{t.X - left},{t.Y - top},{HdStudioCatalog.GetTileKey(t)},{t.Palette},{t.FlipH},{t.FlipV}")
+				.Distinct() //a tile drawn twice in the same place looks the same
+				.OrderBy(s => s, StringComparer.Ordinal));
+		}
+
+		private void GalleryFilter_Click(object? sender, RoutedEventArgs e) => RefreshGallery(reset: true);
+
+		private void GalleryMore_Click(object? sender, RoutedEventArgs e)
+		{
+			_galleryLimit += 60;
+			RefreshGallery(reset: false);
+		}
+
+		private void Gallery_SelectionChanged(object? sender, SelectionChangedEventArgs e)
+		{
+			if((sender as ListBox)?.SelectedItem is HdStudioAssetRow row) {
+				ShowWorkspace("artwork");
+				SelectAsset(row.Asset);
+			}
+		}
+
+		//------------------------------------------------------------------ manual pixel editing
+
+		private void ReconstructPose_Click(object? sender, RoutedEventArgs e)
+		{
+			if(_selectedAsset == null || !File.Exists(_romPath)) {
+				SetStatus("Open a game and choose a pose first.");
+				return;
+			}
+			try {
+				using var workshop = HdStudioReconstruction.Start(_romPath, _packFolder, new[] { "--asset-id", _selectedAsset.Id });
+			} catch(Exception ex) {
+				SetStatus("Could not open the reconstruction workshop: " + ex.Message);
+			}
+		}
+
+		private async void EditPixels_Click(object? sender, RoutedEventArgs e)
+		{
+			if(_selectedAsset == null || _project == null) {
+				SetStatus("Select an object first.");
+				return;
+			}
+			try {
+				HdStudioCatalogAsset asset = _selectedAsset;
+				int scale = CurrentScale();
+				int width = Math.Max(8, asset.Width) * scale, height = Math.Max(8, asset.Height) * scale;
+				string original = HdStudioCatalog.EnsureOriginalPreview(_catalog, asset, _palette);
+				HdStudioReplacement? replacement = FindReplacement(asset.Id);
+				string current = _sourcePathBox.Text ?? "";
+				if(!File.Exists(current) && replacement != null) current = _project.ResolvePath(replacement.SourceImage);
+				if(!File.Exists(current)) current = original;
+				string name = string.Concat(asset.Id.Select(c => char.IsLetterOrDigit(c) ? c : '_'));
+				string save = Path.Combine(_packFolder, HdStudioReport.StudioFolderName, "painted", name + ".png");
+				HdStudioPixelEditor editor = new(asset.Name, current, original, width, height, save);
+				if(await editor.ShowDialog<bool>(this)) {
+					//The painted image already has the exact output size: place it 1:1.
+					_cropCheck.IsChecked = false;
+					_zoomBox.Value = 100;
+					_offsetXBox.Value = 0;
+					_offsetYBox.Value = 0;
+					SetSourceArtwork(save);
+					SetStatus("Painted artwork loaded. Choose Approve & Apply to put it in the pack.");
+				}
+			} catch(Exception ex) {
+				SetStatus("The pixel editor could not open: " + ex.Message);
+				Log("ERROR: pixel editor: " + ex);
+			}
+		}
 		//------------------------------------------------------------------ helper functions
 
 		private int CurrentScale() => Math.Clamp(_project?.OutputScale ?? IntValue(_scaleBox, 4), 1, 10);
@@ -4747,7 +4818,6 @@ namespace Mesen.Windows
 				_replacementInfoText.Text = "No replacements yet. Select an asset, load artwork and use Approve & Apply.";
 			}
 			UpdateStatusBar();
-			UpdateHomeStats();
 		}
 
 		private List<HdStudioCatalogAsset> SharedAssets(HdStudioCatalogAsset asset)

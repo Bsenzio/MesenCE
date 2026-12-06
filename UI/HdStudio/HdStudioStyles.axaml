@@ -241,6 +241,7 @@
     <Setter Property="BorderBrush" Value="Transparent" />
     <Setter Property="Padding" Value="0" />
     <Setter Property="Width" Value="34" />
+    <Setter Property="MinWidth" Value="34" />
     <Setter Property="Height" Value="34" />
     <Setter Property="MinHeight" Value="34" />
     <Setter Property="CornerRadius" Value="6" />
@@ -317,9 +318,10 @@
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="8" />
     <Setter Property="Padding" Value="2,4" />
-    <Setter Property="Width" Value="60" />
-    <Setter Property="Height" Value="54" />
-    <Setter Property="MinHeight" Value="54" />
+    <Setter Property="Width" Value="82" />
+    <Setter Property="Height" Value="58" />
+    <Setter Property="MinHeight" Value="58" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
   </Style>
 
   <Style Selector="Button.nav:pointerover">
@@ -463,6 +465,12 @@
     <Setter Property="Padding" Value="0,6" />
   </Style>
 
+  <Style Selector="Expander /template/ ToggleButton /template/ Border">
+    <Setter Property="Background" Value="{DynamicResource StudioPanelBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource StudioBorderBrush}" />
+    <Setter Property="CornerRadius" Value="8" />
+  </Style>
+
   <Style Selector="ScrollViewer">
     <Setter Property="Background" Value="Transparent" />
   </Style>
@@ -477,6 +485,58 @@
 
   <Style Selector="GridSplitter:pointerover">
     <Setter Property="Background" Value="{DynamicResource StudioAccentSoftBrush}" />
+  </Style>
+
+  <Style Selector="TextBlock.navLabel">
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="Foreground" Value="{DynamicResource StudioTextSecondaryBrush}" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+  </Style>
+
+  <Style Selector="Button.cta TextBlock.onAccent">
+    <Setter Property="Foreground" Value="#171A1F" />
+  </Style>
+
+  <Style Selector="Path.icon.hero">
+    <Setter Property="Width" Value="34" />
+    <Setter Property="Height" Value="34" />
+  </Style>
+
+  <Style Selector="Border.medallion">
+    <Setter Property="Width" Value="76" />
+    <Setter Property="Height" Value="76" />
+    <Setter Property="CornerRadius" Value="38" />
+    <Setter Property="Background" Value="{DynamicResource StudioAccentSoftBrush}" />
+  </Style>
+
+  <Style Selector="Button.tile">
+    <Setter Property="Width" Value="190" />
+    <Setter Property="Height" Value="108" />
+    <Setter Property="Margin" Value="6" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+
+  <Style Selector="Button.tile TextBlock.tileLabel">
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+  </Style>
+
+  <Style Selector="Button.tile.primary">
+    <Setter Property="Background" Value="{DynamicResource StudioAccentSoftBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource StudioAccentBrush}" />
+  </Style>
+
+  <Style Selector="Button.tile.primary Path.icon">
+    <Setter Property="Stroke" Value="{DynamicResource StudioAccentBrush}" />
+  </Style>
+
+  <Style Selector="TextBox.search">
+    <Setter Property="Padding" Value="40,8,12,8" />
+    <Setter Property="MinHeight" Value="38" />
+    <Setter Property="CornerRadius" Value="19" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
   </Style>
 
   <!-- Asset library cards -->

@@ -99,7 +99,7 @@
     <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="8">
       <TextBlock Name="FooterText" Classes="caption" VerticalAlignment="Center" Text="Rules use standard Mesen HD Pack conditions only." />
       <Button Grid.Column="2" Click="Cancel_Click" Content="Cancel" />
-      <Button Grid.Column="3" Classes="cta" Click="ApplyRule_Click">
+      <Button Grid.Column="3" Name="ApplyRuleButton" Classes="cta" Click="ApplyRule_Click">
         <StackPanel Orientation="Horizontal" Spacing="7">
           <Path Classes="icon small" Data="{StaticResource Icon.Check}" />
           <TextBlock Text="Use selected rule" />

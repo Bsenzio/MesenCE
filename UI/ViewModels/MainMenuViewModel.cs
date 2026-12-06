@@ -840,16 +840,17 @@ namespace Mesen.ViewModels
 							OnClick = () => {
 								ApplicationHelper.GetOrCreateUniqueWindow(wnd, () => new HdPackBuilderWindow());
 							}
-						},
-						new MainMenuAction() {
-							ActionType = ActionType.RetroArcDoHdStudio,
-							OnClick = () => {
-								string romPath = ((ResourcePath)MainWindow.RomInfo.RomPath).Path;
-								string packFolder = Path.Combine(ConfigManager.HdPackFolder, Path.GetFileNameWithoutExtension(romPath));
-								ApplicationHelper.GetOrCreateUniqueWindow(wnd, () => new HdStudioWindow(romPath, packFolder));
-							}
 						}
 					}
+				},
+
+				new ContextMenuSeparator(),
+
+				//Always available: the Studio is a separate program with its own window and
+				//emulator core. It keeps running if this window closes.
+				new MainMenuAction() {
+					ActionType = ActionType.RetroArcDoHdStudio,
+					OnClick = () => LaunchHdStudio()
 				},
 
 				new ContextMenuSeparator(),
@@ -1245,6 +1246,16 @@ namespace Mesen.ViewModels
 					});
 				}
 			});
+		}
+
+		private void LaunchHdStudio()
+		{
+			System.Diagnostics.ProcessStartInfo info = new(Program.ExePath) { UseShellExecute = false };
+			info.ArgumentList.Add("--hdstudio-ui");
+			if(IsGameRunning && MainWindow.RomInfo.ConsoleType == ConsoleType.Nes) {
+				info.ArgumentList.Add("--rom=" + ((ResourcePath)MainWindow.RomInfo.RomPath).Path);
+			}
+			System.Diagnostics.Process.Start(info);
 		}
 
 		private async void InstallHdPack(Window wnd)
