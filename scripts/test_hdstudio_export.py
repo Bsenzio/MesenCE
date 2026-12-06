@@ -99,7 +99,7 @@ def main():
     run(mesen, home, ["--hdstudio", rom, "--assets", "--out=" + pack])
     asset = find_asset(pack)
     run(mesen, home, ["--hdstudio", rom, "--import", "--asset=" + asset["id"],
-                      "--image=" + art, "--out=" + pack])
+                      "--image=" + art, "--merge-shared", "--out=" + pack])
 
     # 1. Full export to a path with spaces and a Unicode character.
     full = os.path.join(work, "Exports", "Prueba ñandú", "HD Pack")

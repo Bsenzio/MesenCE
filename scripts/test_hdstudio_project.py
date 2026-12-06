@@ -107,7 +107,7 @@ def main():
     code, log = run(args.mesen, args.rom, pack, [
         "--import", f"--asset={asset['id']}", f"--image={args.image}",
         "--remove-background", "--keep-largest", "--mirror-conditions",
-        "--import-name=ProjectTest"])
+        "--merge-shared", "--import-name=ProjectTest"])
     project_path, project = load_project(pack)
     replacement = next((r for r in project["replacements"] if r["assetId"] == asset["id"]), None)
     if replacement is None:

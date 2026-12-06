@@ -73,7 +73,7 @@ def main():
 
     code, log = run(args.mesen, args.rom, test_pack, [
         "--import", f"--asset={asset['id']}", f"--image={args.image}",
-        "--remove-background", "--keep-largest", "--mirror-conditions", "--dry-run",
+        "--remove-background", "--keep-largest", "--mirror-conditions", "--merge-shared", "--dry-run",
         "--import-name=RegressionTest"])
     if code != 0:
         print(log)
@@ -100,7 +100,7 @@ def main():
     code, log = run(args.mesen, args.rom, minimal, [
         "--import", f"--asset={asset['id']}", f"--image={args.image}",
         "--remove-background", "--keep-largest", "--mirror-conditions",
-        "--minimal", "--import-name=RegressionTest"])
+        "--merge-shared", "--minimal", "--import-name=RegressionTest"])
     if code != 0:
         print(log)
         raise SystemExit("minimal import failed")

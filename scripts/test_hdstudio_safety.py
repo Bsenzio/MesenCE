@@ -81,7 +81,7 @@ def main():
         raise SystemExit("the holdout did not expose a both-axis-flipped composition")
 
     run(args.mesen, args.home, ["--hdstudio", rom, "--import", "--asset=" + asset["id"],
-                                "--image=" + art, "--mirror-conditions", "--out=" + pack])
+                                "--image=" + art, "--mirror-conditions", "--merge-shared", "--out=" + pack])
     hires_path = os.path.join(pack, "hires.txt")
     hires = open(hires_path, encoding="utf-8").read()
     if "[hmirror&vmirror]<tile>" not in hires:
