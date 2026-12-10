@@ -1,4 +1,4 @@
-﻿# RetroArcDo HD Studio
+# RetroArcDo HD Studio
 
 **Version 0.10.0-alpha** Â· GPLv3 Â· fork of Mesen Community Edition
 
@@ -51,10 +51,9 @@ are listed in the [short paper](docs/paper/RetroArcDo_HDStudio_short_paper.pdf),
 ![Loop](docs/img/fig-loop.png)
 ## 3. The interface
 
-<table><tr><td align="center" valign="top"><img src="docs/img/fig-home.png" width="440"><br><sub>Fig. 1. Home: open a game, open or continue a project.</sub></td><td align="center" valign="top"><img src="docs/img/fig-discover.png" width="440"><br><sub>Fig. 2. Discovery of a game, with live capture.</sub></td></tr></table>
+<table><tr><td align="center" valign="top"><img src="docs/img/fig-home.png" width="440"><br><sub>Fig. 1. Home: open a game, open or continue a project.</sub></td><td align="center" valign="top"><img src="docs/img/fig-artwork.png" width="440"><br><sub>Fig. 2. Artwork: original NES (left) and HD replacement (right) of one asset.</sub></td></tr></table>
 
-<table><tr><td align="center" valign="top"><img src="docs/img/fig-gallery.png" width="440"><br><sub>Fig. 3. Pose gallery: 4,087 assets found in Castlevania, identical poses grouped.</sub></td><td align="center" valign="top"><img src="docs/img/fig-artwork.png" width="440"><br><sub>Fig. 4. Artwork: original and HD replacement side by side.</sub></td></tr></table>
-
+<p align="center"><img src="docs/img/fig-gallery.png" width="560"><br><sub>Fig. 3. Asset gallery from Castlevania (4,087 assets found); identical poses are grouped and counted (badges).</sub></p>
 
 * **Home**: recent projects (each game listed once). **Play**: run the game with the pack. **Artwork**: canvas, import, paint, workshop.
 * **Poses**: the catalogue as thumbnails, searchable, with grouping and filters. **Export**: validated Mesen HD pack.
@@ -112,6 +111,19 @@ finds the poses and places the art; it does not generate it. Left of each pair i
 
 <table><tr><td align="center" valign="top"><img src="docs/img/fig-cv-stage10.png" width="440"><br><sub>Fig. 8. Stage 10, partly reconstructed (skeleton still original).</sub></td><td align="center" valign="top"><img src="docs/img/fig-cv-stage16.png" width="440"><br><sub>Fig. 9. Stage 16.</sub></td></tr></table>
 
+
+## 5b. Related work, in brief
+
+* **Instrumented emulators:** Mappy and MappyLand read NES PPU state to extract maps and track sprites (arXiv:1707.03908). Same observation principle, different goal.
+* **HD packs:** Mesen defines the format and records tiles while you play ([docs](https://mesen.ca/docs/hdpacks.html)). Ours adds automatic discovery, pose grouping, an identity test and an agent-facing interface.
+* **Asset capture plus AI remastering:** [NVIDIA RTX Remix](https://www.nvidia.com/en-us/geforce/rtx-remix/) captures a classic PC game's assets, enhances them with generative AI and re-injects them, and documents an MCP workflow for agents. Emulators such as Dolphin load community texture packs, many AI-upscaled offline. Our setting is the NES, where assets must first be discovered and verified because the hardware assembles them from tiles.
+* This is a short check, not a systematic review. Details in [docs/paper/literature_review.md](docs/paper/literature_review.md).
+
+## 5c. Why retro and homebrew, and why offline art
+
+* Preservation is a recognised concern: a 2023 study cited by Wikipedia estimates about 87% of pre-2010 games are lost or at risk. In November 2026 Nintendo of America advertised a digital-archivist post to organise records of its historical systems (a hiring notice, not a release of games). A verified catalogue of a game's graphics is a preservation record in itself.
+* Art is generated **offline** and shipped as a static pack: nothing generative runs while playing, and the run-time cost is loading the pack. Homebrew games are the safest first target because their licences allow sharing the result.
+* Engine status: it completes and verifies on about 92% of the games tried and is stable enough to demonstrate the loop on one game. It is alpha: coverage, art quality and corpus-level behaviour are not yet measured.
 
 ## 6. What is not yet established
 

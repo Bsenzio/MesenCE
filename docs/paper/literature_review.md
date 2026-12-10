@@ -15,6 +15,16 @@ Scope: quick web search, 5 queries, search-engine summaries only. Not a systemat
 | Qualcomm QRISP (arXiv 2308.01483) | Super-resolution dataset of rasterised game frames. | Not pixel-art sprites, so a dataset of paired NES sprites and reconstructions would not duplicate it. |
 | Video game preservation (Wikipedia citing VGHF 2023 study: ~87% of pre-2010 games lost or at risk) | Motivation. | Context for the preservation framing. |
 
+## Added 2026-12-09 (second pass)
+
+| Item | Relation |
+|---|---|
+| NVIDIA RTX Remix (nvidia.com/en-us/geforce/rtx-remix/; docs.omniverse.nvidia.com ... learning-mcp.html) | Captures classic PC game assets, enhances them with generative AI, re-injects them at run time; documented MCP workflow where an agent replaces a selected asset. Closest in spirit to our proposed loop, but for PC/3D. Must be cited as direct related work. |
+| Dolphin emulator custom texture packs | Dump, upscale offline (many AI-upscaled, ESRGAN/Gigapixel), repackage. Establishes offline AI texture packs as common practice. How matching works (hashing) was not confirmed. |
+| Nintendo of America digital-archivist job listing, Nov 2026 (GamesRadar, Beebom, Dexerto) | A hiring notice to organise records of historical systems. Not a release of games. Use as context only. |
+
+No MCP server for emulator asset replacement was found in two searches.
+
 ## What looks new (to be confirmed)
 
 1. Automatic, verified catalogue of assets per game, with an independent identity test (pack must equal stock Mesen).
