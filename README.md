@@ -1,6 +1,6 @@
-# RetroArcDo HD Studio
+﻿# RetroArcDo HD Studio
 
-**Version 0.10.0-alpha** · GPLv3 · fork of Mesen Community Edition
+**Version 0.10.0-alpha** Â· GPLv3 Â· fork of Mesen Community Edition
 
 RetroArcDo HD Studio is a research and authoring tool that studies how an NES game draws its own graphics, builds a
 machine-readable catalogue of every graphical asset it finds, and uses that catalogue to produce high-resolution
@@ -41,6 +41,14 @@ discover, list, preview, screenshot, replace, status, build, verify and export.
 Reproducibility: every result is tied to a **package fingerprint**, `sha256(sha256(MesenCore.dll) | sha256(Mesen.dll))`.
 A new build gets a new fingerprint and results from different builds are never mixed in one table.
 
+## Direction: agent-ready remastering (proposal, not yet evaluated)
+
+The catalogue is meant to be the grounding layer between a generative model (or a human artist) and a game's graphics.
+The scriptable interface (`tools/cli/hds.py`, JSON in and out) already supports the loop below; a dedicated MCP server and an
+end-to-end study with an LLM have **not** been built yet. Planned hypotheses (speed, safety, coverage, art quality, text translation)
+are listed in the [short paper](docs/paper/RetroArcDo_HDStudio_short_paper.pdf), together with a [prior-art check](docs/paper/literature_review.md).
+
+![Loop](docs/img/fig-loop.png)
 ## 3. The interface
 
 <table><tr><td align="center" valign="top"><img src="docs/img/fig-home.png" width="440"><br><sub>Fig. 1. Home: open a game, open or continue a project.</sub></td><td align="center" valign="top"><img src="docs/img/fig-discover.png" width="440"><br><sub>Fig. 2. Discovery of a game, with live capture.</sub></td></tr></table>
@@ -131,7 +139,7 @@ Each of these needs its own evaluation; none is claimed as a result of this work
 
 Download `RetroArcDoHDStudio-0.10.0-alpha-win-x64.zip` from the releases page. No .NET install is needed. Run
 `RetroArcDoHDStudio.exe` (or `Mesen.exe`; the Tools menu opens the Studio). The stock check needs Python with Pillow and numpy.
-Details: [HDSTUDIO.md](HDSTUDIO.md) · build from source: [COMPILING.md](COMPILING.md) ·
+Details: [HDSTUDIO.md](HDSTUDIO.md) Â· build from source: [COMPILING.md](COMPILING.md) Â·
 packaging: `python scripts/hdstudio_package_standalone.py --version 0.10.0-alpha --support DIR --out DIR`.
 The distributed package contains no ROMs and no game art.
 
