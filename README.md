@@ -1,10 +1,10 @@
-# RetroArcDo HD Studio
+﻿# RetroArcDo HD Studio
 
 **A graphical workshop that turns NES games into HD-pack remasters, built on a fork of Mesen Community Edition.**
 The ROM and the gameplay are never modified: everything is exported as a standard Mesen HD pack
 (`hires.txt` + PNG sheets) that stock Mesen 2.1.1 can load.
 
-Version **0.10.0-alpha** · GPLv3 · engine developed with DeepSeek, then reviewed and extended with Claude, ChatGPT and Codex.
+Version **0.10.0-alpha** Â· GPLv3 Â· engine developed with DeepSeek, then reviewed and extended with Claude, ChatGPT and Codex.
 
 ![Home](docs/img/ui-home.png)
 
@@ -44,7 +44,7 @@ Measured on the 0.10.0-alpha build (fingerprint `c30f10b6...cf140`) against stoc
 | Random holdout, 40 licensed-library games (seed 20261205) | **37/40 ok** (CHR-ROM 19/20, CHR-RAM 18/20) |
 | Homebrew set, 26 ROMs | **24/26 ok** (92.3%) |
 | Regression suites | 18 of 19 pass; the remaining one is a UI-automation test for a button that became a menu item |
-| Bubble Bobble, import, build, stock check, export | 0 px differ at 5 of 7 sampled frames; 1,360 px at 2 |
+| Bubble Bobble, import, build, stock check, export | 0 px differ at frames 300-1500; 1,360 px at frames 2100 and 3000 |
 
 Failures are reported, not hidden: Top Gun - Dual Fighters, DuckTales 2, Ultima - Warriors of Destiny (holdout);
 `dig` and `golf` (homebrew). A full-library run (1,291 + 26 ROMs, with determinism repeats) is scheduled and will be added here.
