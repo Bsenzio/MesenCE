@@ -1,83 +1,145 @@
-﻿# RetroArcDo HD Studio
+# RetroArcDo HD Studio
 
-**A graphical workshop that turns NES games into HD-pack remasters, built on a fork of Mesen Community Edition.**
-The ROM and the gameplay are never modified: everything is exported as a standard Mesen HD pack
-(`hires.txt` + PNG sheets) that stock Mesen 2.1.1 can load.
+**Version 0.10.0-alpha** · GPLv3 · fork of Mesen Community Edition
 
-Version **0.10.0-alpha** Â· GPLv3 Â· engine developed with DeepSeek, then reviewed and extended with Claude, ChatGPT and Codex.
+RetroArcDo HD Studio is a research and authoring tool that studies how an NES game draws its own graphics, builds a
+machine-readable catalogue of every graphical asset it finds, and uses that catalogue to produce high-resolution
+**HD packs** (`hires.txt` plus PNG sheets) that stock Mesen 2.1.1 can load. The ROM and the gameplay are never modified.
 
-![Home](docs/img/ui-home.png)
+> **Status: alpha, validation in progress.** The numbers below are measured. Claims that are not yet measured are marked as such.
 
-## What the engine does
+## 1. Abstract
 
-1. **Automatic discovery.** Runs the game headless for about 1,800 frames and records which tiles, sprites,
-   metasprites and background blocks appear, in which palettes and from which pattern tables. No manual exploration.
-2. **Identity pack.** Builds a base HD pack that must look pixel-identical to the original in stock Mesen.
-   This is the safety guarantee: you only ever change what you replace.
-3. **Stock self-check.** Plays the game again in stock Mesen 2.1.1 with and without the pack and compares frames.
-   Each game ends as `ok` or `unverified` with the reason in a status JSON.
-4. **Replace and export.** Import your own 4x art for any asset, preview it in the real emulator, export the pack.
+NES graphics are built from 8x8 tiles that the hardware assembles into sprites and backgrounds. Remastering a game
+therefore needs an answer to a concrete question: *which tile combinations, in which palettes and positions, make up each
+visible object?* We answer it automatically by running the game headless, recording the PPU's tile, palette and position
+data per frame, and grouping what is observed into assets. The result is a per-game catalogue that is
+(a) sufficient to export a base HD pack that is pixel-identical to the original, and (b) addressable, so that individual
+assets can later be replaced by higher-resolution art. On a random holdout of 40 licensed games the pipeline reached a
+verified result on 37 (92.5%); on 26 homebrew ROMs, on 24 (92.3%).
 
-One command does steps 1 to 3: `python Tools\alpha.py ROM --out DIR`.
-A headless CLI (`tools/cli/hds.py`: discover, list, preview, screenshot, replace, status, build, verify, export) drives the same engine.
+## 2. Method
 
-## The interface
+![Pipeline](docs/img/fig-pipeline.png)
 
-| Discovery | Pose gallery |
+1. **Discovery.** The game runs for about 1,800 frames with deterministic input. For every frame the engine records the
+   tiles drawn, their palette, flip bits, pattern-table source and screen position. Tiles are identified by their *content*,
+   not only by their address, so CHR-RAM games that copy tiles into video memory are handled.
+2. **Asset formation.** Co-occurring tiles are grouped into *assets*: backgrounds blocks, sprites, metasprites (several tiles
+   that move together) and *poses* (a metasprite in one animation state). Identical poses seen in many places are merged
+   and counted (the x3 and x116 badges in the gallery).
+3. **Identity pack.** A base `hires.txt` is generated in which every asset maps to itself at 4x scale. By construction the
+   game must look identical.
+4. **Stock verification (the identity test).** The game is replayed in unmodified Mesen 2.1.1 with and without the pack and
+   frames are compared. A game is `ok` only if they match; otherwise it is `unverified` and the reason is stored in a status
+   JSON. Stock Mesen is the only compatibility reference.
+5. **Replacement and export.** Any asset can be replaced by 4x art; the pack is rebuilt, re-verified and exported.
+
+One command runs steps 1 to 4: `python Tools\alpha.py ROM --out DIR`. A scriptable CLI (`tools/cli/hds.py`) exposes
+discover, list, preview, screenshot, replace, status, build, verify and export.
+
+Reproducibility: every result is tied to a **package fingerprint**, `sha256(sha256(MesenCore.dll) | sha256(Mesen.dll))`.
+A new build gets a new fingerprint and results from different builds are never mixed in one table.
+
+## 3. The interface
+
+<table><tr><td align="center" valign="top"><img src="docs/img/fig-home.png" width="440"><br><sub>Fig. 1. Home: open a game, open or continue a project.</sub></td><td align="center" valign="top"><img src="docs/img/fig-discover.png" width="440"><br><sub>Fig. 2. Discovery of a game, with live capture.</sub></td></tr></table>
+
+<table><tr><td align="center" valign="top"><img src="docs/img/fig-gallery.png" width="440"><br><sub>Fig. 3. Pose gallery: 4,087 assets found in Castlevania, identical poses grouped.</sub></td><td align="center" valign="top"><img src="docs/img/fig-artwork.png" width="440"><br><sub>Fig. 4. Artwork: original and HD replacement side by side.</sub></td></tr></table>
+
+
+* **Home**: recent projects (each game listed once). **Play**: run the game with the pack. **Artwork**: canvas, import, paint, workshop.
+* **Poses**: the catalogue as thumbnails, searchable, with grouping and filters. **Export**: validated Mesen HD pack.
+
+## 4. The catalogue (database)
+
+Each game produces a self-contained project folder with an evidence graph, an asset catalogue (`assets.json`) and a pack.
+Records are keyed by **hardware identity** (content hash of the tile data, palette, flips, bank), not by a human label, so
+they are stable across runs and comparable across games.
+
+| Field | Meaning |
 |---|---|
-| ![Discover](docs/img/ui-discover.png) | ![Poses](docs/img/ui-gallery.png) |
+| asset id + kind | sprite, metasprite, pose, background block, raw pattern |
+| hardware key(s) | content hashes of the tiles that compose it |
+| occurrences / stages | how many sampled checkpoints show it and where |
+| palette, flips, size | exact rendering context |
+| provenance | which run, build fingerprint and evidence produced it |
+| verification status | `ok` / `unverified` with reason per game |
 
-* **Home**: recent projects (each game once), open ROM, open pack.
-* **Play**: run the game with the pack; options and automatic discovery.
-* **Artwork**: original and HD canvas side by side, import art, paint, workshop tools.
-* **Poses**: thumbnail library of what the engine found, with identical poses grouped (x3, x116 badges), search and filters.
-* **Export**: validated Mesen HD pack.
+Current state: one catalogue per processed game. Example: Castlevania yields 4,087 assets, shown as 980 pose groups after
+deduplication. The 1,291-ROM licensed library plus 26 homebrew ROMs is the target corpus; a complete run is **scheduled and not yet
+finished**, so no corpus-level statistics are claimed here.
 
-![Artwork](docs/img/ui-artwork.png)
+### Type of search
 
-## What has been achieved
+The engine performs **content-addressed visual search**: given an observed on-screen object it locates, by tile content and
+context, the exact hardware assets that produced it, and conversely lists every place an asset appears. This is what makes
+selective replacement possible without playing the game by hand.
 
-Measured on the 0.10.0-alpha build (fingerprint `c30f10b6...cf140`) against stock Mesen 2.1.1. Criteria were written before running ([validation](HDSTUDIO_VALIDATION.md)).
+## 5. Results
+
+![Results](docs/img/fig-results.png)
+
+Measured on build 0.10.0-alpha (fingerprint `c30f10b6...cf140`) against stock Mesen 2.1.1. Criteria were written before the run
+([validation](HDSTUDIO_VALIDATION.md)).
 
 | Check | Result |
 |---|---|
-| Random holdout, 40 licensed-library games (seed 20261205) | **37/40 ok** (CHR-ROM 19/20, CHR-RAM 18/20) |
-| Homebrew set, 26 ROMs | **24/26 ok** (92.3%) |
-| Regression suites | 18 of 19 pass; the remaining one is a UI-automation test for a button that became a menu item |
-| Bubble Bobble, import, build, stock check, export | 0 px differ at frames 300-1500; 1,360 px at frames 2100 and 3000 |
+| Random holdout, 40 licensed games (seed 20261205) | **37/40** ok (CHR-ROM 19/20, CHR-RAM 18/20); pre-set bar was 36 |
+| Homebrew, 26 ROMs | **24/26** ok (92.3%) |
+| Regression suites | 18 of 19 pass (the remaining one is a UI-automation test for a button that became a menu item) |
+| Bubble Bobble end to end (import, build, stock check, export) | 0 px differ at frames 300-1500; 1,360 px differ at frames 2100 and 3000 |
 
-Failures are reported, not hidden: Top Gun - Dual Fighters, DuckTales 2, Ultima - Warriors of Destiny (holdout);
-`dig` and `golf` (homebrew). A full-library run (1,291 + 26 ROMs, with determinism repeats) is scheduled and will be added here.
-Not covered yet: authored art across many games, title screens beyond the sampled frames, long hands-on sessions.
+Unverified (reported, not hidden): Top Gun - Dual Fighters, DuckTales 2, Ultima - Warriors of Destiny; homebrew `dig` and `golf`.
 
-### The pipeline in action
+![Identity test](docs/img/fig-identity.png)
+<sub>Fig. 5. Identity test on Bubble Bobble: original (left) and engine-generated pack in stock Mesen at 4x (right). Identical by design: this shows the pipeline, not new art.</sub>
 
-Bubble Bobble with an engine-generated pack loaded in stock Mesen (right), 4x resolution. The base pack is pixel-identical by design,
-so this proves the pipeline, not new art:
+### Reconstruction examples (concept art)
 
-![Bubble Bobble](docs/img/compare-bubble-bobble.png)
+The 4x art below was **generated with ChatGPT by the project author** and loaded through the engine as an HD pack. The engine
+finds the poses and places the art; it does not generate it. Left of each pair is the original NES sprite.
 
-### Reconstruction concepts: Castlevania
+<table><tr><td align="center" valign="top"><img src="docs/img/fig-cv-poses.png" width="440"><br><sub>Fig. 6. Castlevania poses: NES (left) and 4x reconstruction (right).</sub></td><td align="center" valign="top"><img src="docs/img/fig-cv-whip.png" width="440"><br><sub>Fig. 7. Whip palettes: original, previous and revised reconstruction.</sub></td></tr></table>
 
-These images show the target quality. The 4x art was **generated with ChatGPT by the project author**, then loaded through the engine as an HD pack;
-the engine discovers the poses and places the art, it does not generate it. On the left of each pair is the original NES sprite.
+<table><tr><td align="center" valign="top"><img src="docs/img/fig-cv-stage10.png" width="440"><br><sub>Fig. 8. Stage 10, partly reconstructed (skeleton still original).</sub></td><td align="center" valign="top"><img src="docs/img/fig-cv-stage16.png" width="440"><br><sub>Fig. 9. Stage 16.</sub></td></tr></table>
 
-![Castlevania poses](docs/img/cv-enemies.png)
-![Castlevania whip](docs/img/cv-whip.png)
-![Stage 10](docs/img/cv-stage10.png)
-![Stage 16](docs/img/cv-stage16.png)
 
-## Running it
+## 6. What is not yet established
 
-Download the `RetroArcDoHDStudio-0.10.0-alpha-win-x64.zip` release. No .NET install is needed. Run `RetroArcDoHDStudio.exe`
-(or `Mesen.exe`; the Tools menu opens the Studio). The stock check needs Python with Pillow and numpy on PATH.
-Details: [HDSTUDIO.md](HDSTUDIO.md). Build from source: [COMPILING.md](COMPILING.md).
-Packaging: `python scripts/hdstudio_package_standalone.py --version 0.10.0-alpha --support DIR --out DIR`.
+* Coverage and misattribution: what fraction of on-screen pixels is reached by a replacement over a *whole* playthrough
+  (planned test: replace every discovered asset by a colour-shifted copy and count unchanged and wrongly changed pixels).
+* Discovery depth: 1,800 frames mostly sees the start of a game; scripted long playthroughs are needed.
+* Hard hardware cases: 8x16 sprites, bank switching, mid-frame effects, sprite flicker (the current `unverified` games).
+* Art quality: automated check (downscale the 4x art and compare with the original) and a blinded human review.
+* Full-library statistics and run-to-run determinism; performance with large packs; end-to-end use of the interface.
 
-## Status and limits
+## 7. Possible applications (hypotheses, not validated)
 
-Alpha. It works best on CHR-ROM and common mappers; some mapper-specific cases fail verification and are listed as `unverified`.
-Upstream MesenCE forbids AI-generated code, so these changes are kept in this fork and not proposed upstream.
+The catalogue is a structured, game-independent description of low-resolution pixel art. Possible uses:
+
+* **Preservation and archives:** machine-readable inventories of a game's graphics, comparable across regions and revisions.
+* **Remastering and re-release studios:** a faster, lower-risk path to HD versions that keep original gameplay.
+* **Retro hardware and FPGA scalers:** HD packs as a standard asset format for upscaling devices.
+* **Machine-learning datasets:** paired low-resolution sprites and reconstructions for pixel-art super-resolution research.
+* **Game history and education:** cross-game search for reused sprites, palettes and engine families.
+* **Accessibility:** alternative high-contrast or colour-blind-friendly skins without touching the ROM.
+
+Each of these needs its own evaluation; none is claimed as a result of this work.
+
+## 8. Running it
+
+Download `RetroArcDoHDStudio-0.10.0-alpha-win-x64.zip` from the releases page. No .NET install is needed. Run
+`RetroArcDoHDStudio.exe` (or `Mesen.exe`; the Tools menu opens the Studio). The stock check needs Python with Pillow and numpy.
+Details: [HDSTUDIO.md](HDSTUDIO.md) · build from source: [COMPILING.md](COMPILING.md) ·
+packaging: `python scripts/hdstudio_package_standalone.py --version 0.10.0-alpha --support DIR --out DIR`.
+The distributed package contains no ROMs and no game art.
+
+## 9. Limits and provenance
+
+Alpha software. Engine developed with DeepSeek, then reviewed and extended with Claude, ChatGPT and Codex
+([ALGORITHM_PROVENANCE.md](ALGORITHM_PROVENANCE.md)). Upstream MesenCE forbids AI-generated code, so these changes live in this
+fork and are not proposed upstream.
 
 ---
 
