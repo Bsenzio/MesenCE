@@ -1,15 +1,87 @@
-﻿# Mesen Community Edition
+# RetroArcDo HD Studio
 
-> **Modified version.** This fork of MesenCE adds **RetroArcDo HD Studio**, a graphical
-> remastering workshop for NES games: discovery, a thumbnail asset library, an
-> interactive original/HD artwork canvas, animation timeline, real-emulator preview
-> and standard Mesen HD Pack export. The original ROM and gameplay are never modified.
-> Changes started on 2026-11-18. Distributed under the same GPLv3 license.
->
-> **v0.7 Alpha:** [HDSTUDIO.md](HDSTUDIO.md) · [full engineering report](https://git.capricorn.co.jp/senziosavino_b/RetroArcDo_HDStudio/blob/main/docs/FINAL_ENGINEERING_REPORT_v0.7.md) ·
-> [media gallery](https://git.capricorn.co.jp/senziosavino_b/RetroArcDo_HDStudio/blob/main/GALLERY.md) ·
-> [game gallery](https://git.capricorn.co.jp/senziosavino_b/RetroArcDo_HDStudio/blob/main/GAMES.md) ·
-> [AI-enhanced experiments](https://git.capricorn.co.jp/senziosavino_b/RetroArcDo_HDStudio/blob/main/AI_ENHANCEMENTS.md)
+**A graphical workshop that turns NES games into HD-pack remasters, built on a fork of Mesen Community Edition.**
+The ROM and the gameplay are never modified: everything is exported as a standard Mesen HD pack
+(`hires.txt` + PNG sheets) that stock Mesen 2.1.1 can load.
+
+Version **0.10.0-alpha** · GPLv3 · engine developed with DeepSeek, then reviewed and extended with Claude, ChatGPT and Codex.
+
+![Home](docs/img/ui-home.png)
+
+## What the engine does
+
+1. **Automatic discovery.** Runs the game headless for about 1,800 frames and records which tiles, sprites,
+   metasprites and background blocks appear, in which palettes and from which pattern tables. No manual exploration.
+2. **Identity pack.** Builds a base HD pack that must look pixel-identical to the original in stock Mesen.
+   This is the safety guarantee: you only ever change what you replace.
+3. **Stock self-check.** Plays the game again in stock Mesen 2.1.1 with and without the pack and compares frames.
+   Each game ends as `ok` or `unverified` with the reason in a status JSON.
+4. **Replace and export.** Import your own 4x art for any asset, preview it in the real emulator, export the pack.
+
+One command does steps 1 to 3: `python Tools\alpha.py ROM --out DIR`.
+A headless CLI (`tools/cli/hds.py`: discover, list, preview, screenshot, replace, status, build, verify, export) drives the same engine.
+
+## The interface
+
+| Discovery | Pose gallery |
+|---|---|
+| ![Discover](docs/img/ui-discover.png) | ![Poses](docs/img/ui-gallery.png) |
+
+* **Home**: recent projects (each game once), open ROM, open pack.
+* **Play**: run the game with the pack; options and automatic discovery.
+* **Artwork**: original and HD canvas side by side, import art, paint, workshop tools.
+* **Poses**: thumbnail library of what the engine found, with identical poses grouped (x3, x116 badges), search and filters.
+* **Export**: validated Mesen HD pack.
+
+![Artwork](docs/img/ui-artwork.png)
+
+## What has been achieved
+
+Measured on the 0.10.0-alpha build (fingerprint `c30f10b6...cf140`) against stock Mesen 2.1.1. Criteria were written before running ([validation](HDSTUDIO_VALIDATION.md)).
+
+| Check | Result |
+|---|---|
+| Random holdout, 40 licensed-library games (seed 20261205) | **37/40 ok** (CHR-ROM 19/20, CHR-RAM 18/20) |
+| Homebrew set, 26 ROMs | **24/26 ok** (92.3%) |
+| Regression suites | 18 of 19 pass; the remaining one is a UI-automation test for a button that became a menu item |
+| Bubble Bobble, import, build, stock check, export | 0 px differ at 5 of 7 sampled frames; 1,360 px at 2 |
+
+Failures are reported, not hidden: Top Gun - Dual Fighters, DuckTales 2, Ultima - Warriors of Destiny (holdout);
+`dig` and `golf` (homebrew). A full-library run (1,291 + 26 ROMs, with determinism repeats) is scheduled and will be added here.
+Not covered yet: authored art across many games, title screens beyond the sampled frames, long hands-on sessions.
+
+### The pipeline in action
+
+Bubble Bobble with an engine-generated pack loaded in stock Mesen (right), 4x resolution. The base pack is pixel-identical by design,
+so this proves the pipeline, not new art:
+
+![Bubble Bobble](docs/img/compare-bubble-bobble.png)
+
+### Reconstruction concepts: Castlevania
+
+These images show the target quality. The 4x art was **generated with ChatGPT by the project author**, then loaded through the engine as an HD pack;
+the engine discovers the poses and places the art, it does not generate it. On the left of each pair is the original NES sprite.
+
+![Castlevania poses](docs/img/cv-enemies.png)
+![Castlevania whip](docs/img/cv-whip.png)
+![Stage 10](docs/img/cv-stage10.png)
+![Stage 16](docs/img/cv-stage16.png)
+
+## Running it
+
+Download the `RetroArcDoHDStudio-0.10.0-alpha-win-x64.zip` release. No .NET install is needed. Run `RetroArcDoHDStudio.exe`
+(or `Mesen.exe`; the Tools menu opens the Studio). The stock check needs Python with Pillow and numpy on PATH.
+Details: [HDSTUDIO.md](HDSTUDIO.md). Build from source: [COMPILING.md](COMPILING.md).
+Packaging: `python scripts/hdstudio_package_standalone.py --version 0.10.0-alpha --support DIR --out DIR`.
+
+## Status and limits
+
+Alpha. It works best on CHR-ROM and common mappers; some mapper-specific cases fail verification and are listed as `unverified`.
+Upstream MesenCE forbids AI-generated code, so these changes are kept in this fork and not proposed upstream.
+
+---
+
+# Mesen Community Edition (upstream README)
 
 Mesen is a multi-system emulator for Windows, Linux, and macOS. It supports NES, SNES, Game Boy (GB/SGB/GBC), Game Boy Advance, PC Engine, SMS/Game Gear, and WonderSwan (WS/WSC).
 
