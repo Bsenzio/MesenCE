@@ -1,0 +1,18 @@
+coverage test | 40/40 ROMs completed | frames 300,900,2100,3600,6000
+frame   300: n=40 median covered 100.0% | min 1.9% | games >=99%: 34 | identity==1.0: 39
+frame   900: n=39 median covered 100.0% | min 0.0% | games >=99%: 27 | identity==1.0: 37
+frame  2100: n=40 median covered 100.0% | min 0.0% | games >=99%: 25 | identity==1.0: 38
+frame  3600: n=40 median covered 100.0% | min 0.0% | games >=99%: 24 | identity==1.0: 37
+frame  6000: n=40 median covered 100.0% | min 0.0% | games >=99%: 24 | identity==1.0: 38
+lowest coverage (any frame):
+    0.0%  Golgo 13 - Dainishou - Icarus no Nazo (Japan).nes  frame 2100
+    0.0%  Mahjong Club Nagatachou - Sousaisen (Japan).nes  frame 2100
+    0.0%  Mahjong Club Nagatachou - Sousaisen (Japan).nes  frame 3600
+    0.0%  Mahjong Club Nagatachou - Sousaisen (Japan).nes  frame 6000
+    0.0%  Mahjong Club Nagatachou - Sousaisen (Japan).nes  frame 900
+    0.0%  Pyokotan no Daimeiro (Japan).nes  frame 2100
+    0.0%  Pyokotan no Daimeiro (Japan).nes  frame 3600
+    0.0%  Pyokotan no Daimeiro (Japan).nes  frame 6000
+    0.0%  Radac Tailor-Made (Japan).nes  frame 6000
+    0.0%  anp.nes  frame 3600
+errors: 

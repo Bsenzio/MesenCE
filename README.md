@@ -112,6 +112,28 @@ finds the poses and places the art; it does not generate it. Left of each pair i
 <table><tr><td align="center" valign="top"><img src="docs/img/fig-cv-stage10.png" width="440"><br><sub>Fig. 8. Stage 10, partly reconstructed (skeleton still original).</sub></td><td align="center" valign="top"><img src="docs/img/fig-cv-stage16.png" width="440"><br><sub>Fig. 9. Stage 16.</sub></td></tr></table>
 
 
+### 5a. Coverage test (H3), 40-game holdout
+
+![Coverage](docs/img/fig-coverage.png)
+<sub>Fig. 10. Covered share of non-backdrop pixels, one row per game, one dot per informative frame (dotted line = 99%).</sub>
+
+Method: export the identity pack, invert every colour of every sheet, run unmodified Mesen to frames 300, 900, 2,100, 3,600 and 6,000. A pixel still equal to stock was
+not reached by any rule (a missed asset). Backdrop = most common colour of the frame; only frames with at least 5% non-backdrop pixels count. It measures coverage, not misattribution.
+Scripts: [`scripts/validation/coverage.py`](scripts/validation/coverage.py), [`run_coverage.py`](scripts/validation/run_coverage.py); raw summary: [`docs/paper/coverage-summary.txt`](docs/paper/coverage-summary.txt).
+
+| Measure | Result |
+|---|---|
+| Valid frame measurements | 199 of 200 (one failed on a temp-folder permission error) |
+| Informative frames / games | 172 frames over 39 games |
+| Median coverage | 100%; 114 of 172 frames at 99% or more, 130 at 90% or more, 20 below 50% |
+| Games at 99%+ in every informative frame | 19 of 39 (25 at 90%+) |
+| CHR-ROM vs CHR-RAM | median 100% vs 99.4%; games with a frame under 50%: 2 of 19 vs 5 of 20 |
+| Unmodified pack equal to stock Mesen | 189 of 199 exact, 194 at 99.9%+ |
+
+What this shows, and what it does not: coverage is high in most games, but a minority fail badly, mostly CHR-RAM. Two patterns: *late loss* (Addams Family 100% to 47%, Adventure Island 3, Paris-Dakar), consistent with assets appearing after the 1,800-frame discovery window (cause not verified), and *early persistent loss* (DuckTales about 1-2% from frame 300; Mahjong Club Nagatachou, anp), whose cause is unknown.
+**The identity pack is not exact everywhere:** Nobunaga no Yabou matches only 76% of pixels in four frames (Addams Family and Top Gun differ by 0.02%). Neither has been investigated yet, so earlier claims of exact identity in every measured frame are withdrawn.
+The 40 games are a holdout; the 1,291-ROM development set is not used for generalisation claims.
+
 ## 5b. Related work, in brief
 
 * **Instrumented emulators:** Mappy and MappyLand read NES PPU state to extract maps and track sprites (arXiv:1707.03908). Same observation principle, different goal.
@@ -123,12 +145,11 @@ finds the poses and places the art; it does not generate it. Left of each pair i
 
 * Preservation is a recognised concern: a 2023 study cited by Wikipedia estimates about 87% of pre-2010 games are lost or at risk. In November 2026 Nintendo of America advertised a digital-archivist post to organise records of its historical systems (a hiring notice, not a release of games). A verified catalogue of a game's graphics is a preservation record in itself.
 * Art is generated **offline** and shipped as a static pack: nothing generative runs while playing, and the run-time cost is loading the pack. Homebrew games are the safest first target because their licences allow sharing the result.
-* Engine status: it completes and verifies on about 92% of the games tried and is stable enough to demonstrate the loop on one game. It is alpha: coverage, art quality and corpus-level behaviour are not yet measured.
+* Engine status: it completes and verifies on about 92% of the games tried and is stable enough to demonstrate the loop on one game. It is alpha: coverage is measured on 40 games (section 5a) and is poor in a minority; art quality and corpus-level behaviour are not yet measured.
 
 ## 6. What is not yet established
 
-* Coverage and misattribution: what fraction of on-screen pixels is reached by a replacement over a *whole* playthrough
-  (planned test: replace every discovered asset by a colour-shifted copy and count unchanged and wrongly changed pixels).
+* Misattribution and long playthroughs: coverage is measured (section 5a) at 5 frames per game, but wrongly changed pixels and whole playthroughs are not. Causes of the failures (DuckTales, Mahjong Club, anp, Pyokotan, Nobunaga identity mismatch) are not yet established.
 * Discovery depth: 1,800 frames mostly sees the start of a game; scripted long playthroughs are needed.
 * Hard hardware cases: 8x16 sprites, bank switching, mid-frame effects, sprite flicker (the current `unverified` games).
 * Art quality: automated check (downscale the 4x art and compare with the original) and a blinded human review.
